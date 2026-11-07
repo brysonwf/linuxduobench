@@ -36,7 +36,10 @@ Optional (camera): generate the IMX351 register tables from your phone's camera 
 ## 4. ⚠ Boot files on the ESP
 **Do:** build GRUB (`tools/linux/make-esp-grub.sh`, keep only `EFI/Boot/bootaa64.efi`), boot a recovery
 (`fastboot --set-active=a; fastboot boot twrp.img`), mount the ESP, keep the existing `EFI/Boot/bootaa64.efi` as a backup,
-copy ours, and put `vmlinuz.efi`, `duo.dtb`, `initramfs.cpio.gz` and `tools/linux/grub/grub.cfg` into `/duo/`.
+copy ours, and put `vmlinuz.efi`, `duo.dtb`, `initramfs.cpio.gz`, `bootanim.gz` and `tools/linux/grub/grub.cfg`
+into `/duo/`. Every GRUB entry loads `bootanim.gz` as a second initrd, so it must exist: with the boot animation art,
+build it with `tools/linux/bootanim/build-bootanim.sh`; without the art, use an empty one (the boot then shows the plain
+splash): `printf '' | cpio -o -H newc | gzip > bootanim.gz`.
 **Check:** md5 of every copied file matches; keep 40 MB free on the ESP.
 
 ## 5. First boot (RAM only - nothing on the disk changes)
@@ -53,5 +56,7 @@ asks you to type the partition name. Something broken later: `duo-install repair
 ## 7. Boot it
 Pick "Linux Duo Bench" in the GRUB menu. **Check:** Phosh on both screens.
 
-*Not ready yet:* the `linuxduobench-image.tar.zst` that step 6 installs (a clean postmarketOS root with our services,
-built from a working install minus personal data) - the image builder is the next piece of work.
+*Not published yet:* the `linuxduobench-image.tar.zst` that step 6 installs (a clean postmarketOS root with our
+services, minus personal data). It is built from a working install with `tools/linux/installer/make-ldb-image.sh
+<partition-label> <out.tar.zst> --release` (strips Wi-Fi/Bluetooth pairings, SSH keys, logs and device-derived
+camera data, and checks for leaks). Until an image is published, the image comes from a phone that already runs it.
