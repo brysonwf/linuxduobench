@@ -16,6 +16,12 @@ echo "duo-linux init" > /dev/kmsg
 for m in panel-microsoft-surface-duo spi-hid-duo; do
   [ -f /lib/duo/$m.ko ] && { e=$(insmod /lib/duo/$m.ko 2>&1) && echo "duo-linux: $m loaded" > /dev/kmsg || echo "duo-linux: $m FAILED: $e" > /dev/kmsg; }
 done
+# Booted by ABL through abl-stage1: the kernel tried to start the ADSP (audio) at ~0.5 s, before this initramfs with
+# its firmware existed, and does not retry. Through UEFI it is already running here (nothing to do).
+for r in /sys/class/remoteproc/remoteproc*; do
+  [ "$(cat $r/name 2>/dev/null)" = adsp ] && [ "$(cat $r/state 2>/dev/null)" = offline ] && [ -e "/lib/firmware/$(cat $r/firmware)" ] || continue
+  echo start > $r/state 2>/dev/null && echo "duo-linux: adsp started (was offline)" > /dev/kmsg || echo "duo-linux: adsp start FAILED" > /dev/kmsg
+done
 export PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin HOME=/root
 hostname duo; mkdir -p /tmp /run /var/log /var/run; mount -t tmpfs tmpfs /tmp
 printf 'export PATH=%s\nexport PS1="duo:\\w# "\n' "$PATH" > /etc/profile.d/duo.sh 2>/dev/null || true
