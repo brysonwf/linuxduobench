@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 14:05:53 -0500
 Subject: [PATCH] ASoC: qcom: q6asm-dai: leave a failed prepare retryable
 
@@ -12,6 +12,11 @@ off and on quickly.
 
 Undo exactly what this prepare set up (routing, DSP stream, memory map) on every error path, keep the audio client
 (close() frees it), and name the failing call (open_write or open_read) in the error message.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  sound/soc/qcom/qdsp6/q6asm-dai.c | 25 +++++++++++++++++--------
  1 file changed, 17 insertions(+), 8 deletions(-)

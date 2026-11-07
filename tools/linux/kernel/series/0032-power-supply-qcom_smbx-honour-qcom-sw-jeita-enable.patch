@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:42 -0500
 Subject: [PATCH] power: supply: qcom_smbx: honour qcom,sw-jeita-enable
 
@@ -7,6 +7,11 @@ Platforms that limit charging by battery temperature in software (the downstream
 need the PMIC's own JEITA off. On the Surface Duo the PMIC's battery thermistor input reads a bogus hot soft limit
 and keeps the charger disabled; Microsoft's downstream DT sets this property and runs JEITA from the two fuel
 gauges' temperatures instead.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/power/supply/qcom_smbx.c | 14 ++++++++++++++
  1 file changed, 14 insertions(+)

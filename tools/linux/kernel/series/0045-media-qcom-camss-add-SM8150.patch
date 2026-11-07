@@ -1,11 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:46 -0500
 Subject: [PATCH] media: qcom: camss: add SM8150
 
 SM8150's Titan 175 uses the sdm845 CSIPHY/CSID/VFE layout plus interconnect votes. The IFE only reaches IOVAs below
 0xE0000000 (writes above it vanish), and the GCC camera AXI clocks (HF + SF) must run with the VFEs or no data
 lands in memory.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/media/platform/qcom/camss/camss.c | 110 +++++++++++++++++++++-
  1 file changed, 109 insertions(+), 1 deletion(-)

@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:45 -0500
 Subject: [PATCH] scsi: ufs: qcom: no clock scaling on the Surface Duo
 
@@ -11,6 +11,11 @@ fsync write and an O_DIRECT read with runtime suspend in between ran with 0 UFS 
 195-200 MB/s, reads 640-690 MB/s, the same as with power saving off).
 
 Clear only UFSHCD_CAP_CLK_SCALING and UFSHCD_CAP_WB_WITH_CLK_SCALING on this machine.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/ufs/host/ufs-qcom.c | 7 +++++++
  1 file changed, 7 insertions(+)

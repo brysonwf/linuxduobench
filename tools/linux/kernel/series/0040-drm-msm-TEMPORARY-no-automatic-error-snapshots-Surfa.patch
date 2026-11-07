@@ -1,11 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:45 -0500
 Subject: [PATCH] drm/msm: TEMPORARY - no automatic error snapshots (Surface
  Duo workbench)
 
 Error snapshots aborted on an unclocked DP block after an HDMI unplug. The DP snapshot fix above should make this
 unnecessary; this commit stays until a dock unplug test proves it (then it is dropped).
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/gpu/drm/msm/disp/msm_disp_snapshot.c | 8 ++++++++
  1 file changed, 8 insertions(+)

@@ -1,9 +1,13 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:48 -0500
 Subject: [PATCH] video/logo: Surface Duo workbench penguin (local, not for
  upstream)
 
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/video/logo/logo_linux_clut224.ppm | 1864 +++------------------
  1 file changed, 262 insertions(+), 1602 deletions(-)

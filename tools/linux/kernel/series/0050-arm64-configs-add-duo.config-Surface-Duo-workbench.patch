@@ -1,9 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:48 -0500
 Subject: [PATCH] arm64: configs: add duo.config (Surface Duo workbench)
 
 make defconfig duo.config = the configuration of the workbench kernel.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  arch/arm64/configs/duo.config | 723 ++++++++++++++++++++++++++++++++++
  1 file changed, 723 insertions(+)

@@ -1,11 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:38 -0500
 Subject: [PATCH] power: supply: qcom_smbx: return an error from
  smb_get_prop_health() for unknown generations
 
 The switch over chip->gen has no default case, so the function could fall off its end without a return value
 (-Wreturn-type). Return -EINVAL.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/power/supply/qcom_smbx.c | 1 +
  1 file changed, 1 insertion(+)

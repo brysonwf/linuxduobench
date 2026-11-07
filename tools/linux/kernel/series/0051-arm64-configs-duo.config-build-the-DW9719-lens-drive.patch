@@ -1,9 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 10:10:08 -0500
 Subject: [PATCH] arm64: configs: duo.config: build the DW9719 lens driver
 
 The IMX351 module's autofocus actuator (Dongwoon DW9800K, driven by dw9719). It was built out of tree before.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  arch/arm64/configs/duo.config | 1 +
  1 file changed, 1 insertion(+)

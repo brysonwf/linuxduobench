@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 15:09:11 -0500
 Subject: [PATCH] ASoC: qcom: q6asm-dai: close a stopped stream before
  preparing it again
@@ -12,6 +12,11 @@ as a burst of a few hundred failures after a recording ended.
 
 Clear the previous setup whenever the stream is not IDLE, and leave the state IDLE once the DSP stream is closed, so
 IDLE always means 'nothing open on the DSP' (close() already relies on that).
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  sound/soc/qcom/qdsp6/q6asm-dai.c | 11 +++++++----
  1 file changed, 7 insertions(+), 4 deletions(-)

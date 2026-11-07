@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:43 -0500
 Subject: [PATCH] power: supply: qcom_smbx: make the charge current and float
  voltage writable
@@ -8,6 +8,11 @@ Expose CONSTANT_CHARGE_CURRENT (FAST_CHARGE_CURRENT_CFG, 25 mA steps) and CONSTA
 (FLOAT_VOLTAGE_CFG, 7.5 mV steps) so a platform's software JEITA / step-charge policy can set them. Writes are
 clamped to the monitored battery's constant-charge-current-max-microamp and constant-charge-voltage-max-microvolt
 and rejected when the battery does not describe them.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/power/supply/qcom_smbx.c | 52 ++++++++++++++++++++++++++++++++
  1 file changed, 52 insertions(+)

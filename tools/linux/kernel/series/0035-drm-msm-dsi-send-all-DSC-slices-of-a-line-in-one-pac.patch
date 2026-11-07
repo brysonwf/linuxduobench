@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:43 -0500
 Subject: [PATCH] drm/msm/dsi: send all DSC slices of a line in one packet when
  the panel asks
@@ -7,6 +7,11 @@ Subject: [PATCH] drm/msm/dsi: send all DSC slices of a line in one packet when
 Add MIPI_DSI_MODE_DSC_ALL_SLICES_IN_PKT. With it set, the DSI host packs every DSC slice of a line into a single
 compressed-pixel packet (slice_per_pkt = slice_count) instead of one packet per slice: bytes_per_pkt, pkt_per_line
 and the command-mode word count follow. The Surface Duo's LG panels only decode the stream this way.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/gpu/drm/msm/dsi/dsi_host.c | 10 +++++++---
  include/drm/drm_mipi_dsi.h         |  4 ++++

@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 12:53:36 -0500
 Subject: [PATCH] ASoC: codecs: wcd934x: no headset detection on boards without
  a jack
@@ -8,6 +8,11 @@ Add the boolean DT property qcom,no-headset-jack. When it is set the codec does 
 -ENOTSUPP (which the sdm845 machine driver already accepts). The Surface Duo has no headphone jack: MBHC measured the
 floating HPH/MIC pins at every boot ("Impedance detect ramp error", "MONO plug type detected") and reported a phantom
 headset (Headphone Jack + Headset Mic Jack controls on). The Duo's audio DT sets the property.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  .../bindings/sound/qcom,wcd934x.yaml           |  4 ++++
  .../sm8150-microsoft-surface-duo-audio.dtsi    |  4 ++++

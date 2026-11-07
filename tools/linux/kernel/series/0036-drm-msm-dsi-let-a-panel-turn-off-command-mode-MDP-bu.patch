@@ -1,11 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:43 -0500
 Subject: [PATCH] drm/msm/dsi: let a panel turn off command-mode MDP burst
 
 DSI 6G v1.3+ always sets CMD_MODE_MDP_CTRL2.BURST_MODE. The Surface Duo's LG panels show a garbled or black picture
 with it (Microsoft's kernel and UEFI leave it off). Add MIPI_DSI_MODE_NO_CMD_BURST: when the panel sets it the host
 clears BURST_MODE.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/gpu/drm/msm/dsi/dsi_host.c | 5 ++++-
  include/drm/drm_mipi_dsi.h         | 2 ++

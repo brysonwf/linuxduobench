@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:46 -0500
 Subject: [PATCH] media: venus: add SM8150 (IRIS1) support
 
@@ -10,6 +10,11 @@ UC-region registers and the VPU5 interrupt mask, LLCC video subcaches handed to 
 ranges, and power collapse skipped while the core is busy (retried later). Encoder: work route 2 before the
 properties, CBR instead of VBR_CFR (VBR hangs the firmware), the requested frame size instead of the aligned one.
 The work-route property gets 4xx packetization. Decode and encode tested with ffmpeg h264_v4l2m2m.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/media/platform/qcom/venus/core.c      | 48 ++++++++++++++++
  drivers/media/platform/qcom/venus/core.h      |  2 +-

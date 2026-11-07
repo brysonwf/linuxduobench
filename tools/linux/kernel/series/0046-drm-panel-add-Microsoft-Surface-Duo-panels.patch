@@ -1,11 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:47 -0500
 Subject: [PATCH] drm/panel: add Microsoft Surface Duo panels
 
 The two 1350x1800 LG AMOLED command-mode panels of the Surface Duo (SW43416, DSC 1.1, 2 slices), each on its own
 DSI link. The init sequences and DSC parameters come from the panel tables in the device's ACPI (_ROM). The panels
 need all DSC slices of a line in one packet and command-mode burst off.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/gpu/drm/panel/Kconfig                 |   8 +
  drivers/gpu/drm/panel/Makefile                |   1 +

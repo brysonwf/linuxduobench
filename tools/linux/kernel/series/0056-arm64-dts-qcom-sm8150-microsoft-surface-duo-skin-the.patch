@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 15:01:30 -0500
 Subject: [PATCH] arm64: dts: qcom: sm8150-microsoft-surface-duo: skin
  thermistors and skin temperature limits
@@ -11,6 +11,11 @@ thermal-engine configuration: CPU (all clusters) and GPU throttling from 47.5 C,
 Microsoft acts on a weighted mix of both thermistors; trips on each of them act at or before that mix. Tested on the
 phone: the thermistors read between the battery gauges and the SoC sensors (29.6 / 30.8 C at idle) and follow a
 CPU load; with a temporary 38 C trip the CPU and GPU cooling devices stepped in and held msm-therm at 39 C.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  .../sm8150-microsoft-surface-duo-thermal.dtsi | 124 ++++++++++++++++++
  .../dts/qcom/sm8150-microsoft-surface-duo.dts |   1 +

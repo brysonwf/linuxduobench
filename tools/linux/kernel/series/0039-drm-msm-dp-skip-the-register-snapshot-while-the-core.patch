@@ -1,11 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:44 -0500
 Subject: [PATCH] drm/msm/dp: skip the register snapshot while the core or PHY
  is off
 
 After a cable unplug power_on can still be set while the DP core and PHY are already off; dumping the registers
 then reads an unclocked block and hangs the SoC. Check core_initialized and phy_initialized too.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  drivers/gpu/drm/msm/dp/dp_display.c | 3 ++-
  1 file changed, 2 insertions(+), 1 deletion(-)

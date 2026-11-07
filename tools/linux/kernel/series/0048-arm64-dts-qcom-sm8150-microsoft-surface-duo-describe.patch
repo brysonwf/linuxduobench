@@ -1,11 +1,16 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: duo-workbench <duo@localhost>
+From: Bryson <brysonwf@gmail.com>
 Date: Sat, 7 Nov 2026 09:55:47 -0500
 Subject: [PATCH] arm64: dts: qcom: sm8150-microsoft-surface-duo: describe the
  workbench hardware
 
 Panels, touch, audio (WCD9340 + WSA8815, DMIC2/3), charger, GPU, sensors DSPs, Wi-Fi/BT, USB-C, Venus, CAMSS +
 IMX351 (rotation 90, verified) + DW9719 lens, flash LED, haptics, as dtsi files included by the board DTS.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
 ---
  .../sm8150-microsoft-surface-duo-audio.dtsi   | 274 ++++++++++++++
  .../sm8150-microsoft-surface-duo-camera.dtsi  |  83 ++++
@@ -1013,13 +1018,13 @@ index 000000000..7c17d79ed
 +};
 diff --git a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-usbc.dtsi b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-usbc.dtsi
 new file mode 100644
-index 000000000..67d7db67c
+index 000000000..8ad4a1e2e
 --- /dev/null
 +++ b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-usbc.dtsi
 @@ -0,0 +1,119 @@
 +// SPDX-License-Identifier: BSD-3-Clause
 +/*
-+ * Surface Duo 1: USB-C port with DisplayPort alt mode (LOOP.md k; Bryson 2026-11-04: test a Surface USB-C dock with a
++ * Surface Duo 1: USB-C port with DisplayPort alt mode (LOOP.md k; request 2026-11-04: test a Surface USB-C dock with a
 + * PC link + HDMI). Mainline has every piece (pm8150b type-C, QMP USB3/DP combo PHY, msm DP, FSA4480 SBU mux, dwc3 role
 + * switch); the Duo DT just never enabled them. Wiring from the Duo's own downstream overlays (dtbo_a "Surface Duo DV_C",
 + * docs/research/33): FSA4480 at i2c4 (i2c@890000) 0x43 = the DP AUX (SBU) switch, its enable gpio2 held low
