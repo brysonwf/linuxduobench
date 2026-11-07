@@ -54,7 +54,8 @@ asks you to type the partition name. Something broken later: `duo-install repair
 **Check:** `duo-install status` shows the filesystem clean, `/` mode 755, and a GRUB entry "Linux Duo Bench".
 
 ## 7. Boot it
-Pick "Linux Duo Bench" in the GRUB menu. **Check:** Phosh on both screens.
+Pick "Linux Duo Bench" in the GRUB menu. **Check:** Phosh on both screens, and `duo-health` (as root) ends with
+`0 FAIL(s)` - one line per driver/service/setting we rely on.
 
 *Not published yet:* the `linuxduobench-image.tar.zst` that step 6 installs (a clean postmarketOS root with our
 services, minus personal data). It is built from a working install with `tools/linux/installer/make-ldb-image.sh
