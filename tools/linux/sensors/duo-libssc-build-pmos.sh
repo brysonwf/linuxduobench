@@ -5,10 +5,12 @@
 # Run from the PC (Git Bash), phone on pmOS with SSH. Building fetched outside code: Bryson runs it or OKs it.
 # usage: sh tools/linux/sensors/duo-libssc-build-pmos.sh [phone-ip]
 set -e
-H=root@${1:-169.254.66.1}; K=/c/Users/bryso/Projects/surface-duo-windows/artifacts/local/duo
+# run from the repo root; artifacts/local = the local-only folder (from a git worktree: the main checkout's)
+AL=artifacts/local; [ -d $AL ] || AL="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/../artifacts/local"
+H=root@${1:-169.254.66.1}; K=${DUO_KEY:-$AL/duo}
 O="-i $K -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 D=$(dirname "$0"); V=0.2.2
-T=/c/Users/bryso/Projects/surface-duo-windows/artifacts/local/libssc-$V.tar.gz
+T=$AL/libssc-$V.tar.gz
 [ -s $T ] || curl -fL -o $T https://codeberg.org/DylanVanAssche/libssc/archive/v$V.tar.gz
 echo "source: $(md5sum $T | cut -c1-8)"
 cat $T | ssh $O $H "cat > /var/tmp/libssc-$V.tar.gz"

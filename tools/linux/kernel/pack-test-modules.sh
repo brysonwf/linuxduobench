@@ -10,7 +10,12 @@ REPO=$1; B=$2; S=$3; IRD=$4; OUT=$5; L=$REPO/tools/linux
 mkdir -p $OUT; T=$(mktemp -d)
 zcat $IRD | cpio -it 2>/dev/null | grep -E '\.ko$' > $T/list
 # imx351 out of tree against this build (local register header, never committed)
-H=$REPO/../../../artifacts/local/camx/imx351-camx-regs-modes.h; [ -f $H ] || H=/mnt/c/Users/bryso/Projects/surface-duo-windows/artifacts/local/camx/imx351-camx-regs-modes.h
+# (artifacts/local = the repo's local-only folder; from a .claude/worktrees/<name> checkout: the main checkout's)
+AL=$REPO/artifacts/local
+[ -d $AL ] || AL=$REPO/../../../artifacts/local
+[ -d $AL ] || AL="$(git -C $REPO rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/../artifacts/local"
+H=${CAMX_HEADER:-$AL/camx/imx351-camx-regs-modes.h}
+[ -f $H ] || { echo "no $H (device-derived, local only; set CAMX_HEADER)"; exit 1; }
 mkdir -p $T/imx; cp $L/drivers/imx351/imx351.c $L/drivers/imx351/Makefile $T/imx/; cp $H $T/imx/imx351-camx-regs.h
 sed -i 's/\r$//' $T/imx/imx351.c $T/imx/Makefile
 make -C $B ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M=$T/imx modules > $T/imx.log 2>&1 || { tail $T/imx.log; exit 1; }
