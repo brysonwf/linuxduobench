@@ -29,12 +29,13 @@ if [ -n "$DR" ]; then
   rlog "handing over to the installed system on PARTNAME=$DR"
   echo 1 > /proc/sys/kernel/panic_on_oops; echo 1 > /proc/sys/kernel/hung_task_panic 2>/dev/null
   echo 1 > /proc/sys/kernel/panic_on_rcu_stall 2>/dev/null
-  # UFS power saving off before the installed system writes (see the RAM section below: hibern8 wedges this UFS)
+  # UFS power saving = the kernel's choice (since 2026-11-07 all but clock scaling, which broke the link;
+  # docs/research/workbench/storage-ufs.md). duo.ufspm=off = the old all-off settings, for emergencies.
   U=/sys/bus/platform/devices/1d84000.ufshc
-  for i in $(seq 1 20); do [ -e $U/auto_hibern8 ] && break; sleep 0.5; done
-  # duo.ufspm=keep: leave the kernel's choice (UFS power-saving tests, docs/research/workbench/storage-ufs.md)
-  grep -q duo.ufspm=keep /proc/cmdline ||
-  for kv in auto_hibern8=0 clkgate_enable=0 clkscale_enable=0 rpm_lvl=0 spm_lvl=0; do echo ${kv#*=} > $U/${kv%%=*} 2>/dev/null; done
+  if grep -q duo.ufspm=off /proc/cmdline; then
+    for i in $(seq 1 20); do [ -e $U/auto_hibern8 ] && break; sleep 0.5; done
+    for kv in auto_hibern8=0 clkgate_enable=0 clkscale_enable=0 rpm_lvl=0 spm_lvl=0; do echo ${kv#*=} > $U/${kv%%=*} 2>/dev/null; done
+  fi
   # USB gadget (ACM + NCM) + the PC link addresses, as in the RAM workbench; the installed system's sshd serves them
   G=/sys/kernel/config/usb_gadget/duo; mkdir -p $G; ( cd $G
     echo 0x18d1 > idVendor; echo 0x4ee7 > idProduct
@@ -133,16 +134,17 @@ if ! grep -q 'duo.nowdt=1' /proc/cmdline && [ -e /dev/watchdog ]; then
   ) &
 fi
 
-# UFS power saving OFF before any heavy I/O: on this phone (Samsung KLUDG4UHDB) mainline's UFS host wedges entering
-# hibernate (UIC cmd 0x17 DME_HIBER_ENTER "pwr ctrl cmd ... completion timeout" → TSTBUS register dump, writes stall).
-# Auto-hibernate and clock gating both trigger hibern8; clock scaling and runtime/system PM levels kept at 0 too.
+# UFS power saving: the kernel's choice. Until 2026-11-07 this zeroed everything (the link wedged: UIC errors, a
+# stalled disk); bisected then: CLOCK SCALING alone breaks the HS-G3 link, the kernel now drops only that
+# (ufs-qcom "no clock scaling on the Surface Duo"). duo.ufspm=off = the old all-off settings, for emergencies.
 (
   U=/sys/bus/platform/devices/1d84000.ufshc
   for i in $(seq 1 20); do [ -e $U/auto_hibern8 ] && break; sleep 0.5; done
-  grep -q duo.ufspm=keep /proc/cmdline ||   # duo.ufspm=keep: leave the kernel's choice (UFS power-saving tests)
-  for kv in auto_hibern8=0 clkgate_enable=0 clkscale_enable=0 rpm_lvl=0 spm_lvl=0; do
-    echo ${kv#*=} > $U/${kv%%=*} 2>/dev/null
-  done
+  if grep -q duo.ufspm=off /proc/cmdline; then
+    for kv in auto_hibern8=0 clkgate_enable=0 clkscale_enable=0 rpm_lvl=0 spm_lvl=0; do
+      echo ${kv#*=} > $U/${kv%%=*} 2>/dev/null
+    done
+  fi
   echo "duo-linux ufs pm: hibern8=$(cat $U/auto_hibern8) clkgate=$(cat $U/clkgate_enable) clkscale=$(cat $U/clkscale_enable) rpm=$(cat $U/rpm_lvl) spm=$(cat $U/spm_lvl)" > /dev/kmsg
 ) &
 
