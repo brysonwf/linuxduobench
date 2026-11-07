@@ -31,12 +31,24 @@ confirm() {   # confirm <word> <what>
 	[ "${DUO_YES:-0}" = 1 ] && return 0
 	printf 'duo-install: %s\n  type "%s" to continue: ' "$2" "$1"; read -r a; [ "$a" = "$1" ] || die "not confirmed"
 }
+has_esp() {   # none on a stock (Android-layout) phone; DUO_NOESP=1 = act as if (tests)
+	[ "${DUO_NOESP:-0}" = 1 ] && return 1
+	partdev EFIESP > /dev/null || partdev esp > /dev/null
+}
 esp_mount() {
 	mountpoint -q $ESPMNT && return 0
 	mkdir -p $ESPMNT; E=$(partdev EFIESP || partdev esp) || die "no ESP partition"
 	mount -t vfat $E $ESPMNT || die "cannot mount the ESP"
 }
 backup_gpt() {
+	if ! has_esp; then   # stock layout, booted by ABL (installer ramdisk): the backup lives in RAM - copy it off first
+		mkdir -p /tmp/duo-gpt; F=/tmp/duo-gpt/gpt-$(date +%Y%m%d-%H%M%S).bin
+		sgdisk --backup=$F $DISK > /dev/null || die "GPT backup failed"
+		say "GPT backed up to $F (RAM only - no ESP). Copy it to your PC NOW:"
+		say "  scp -O root@169.254.66.1:$F ."
+		confirm copied "the GPT backup is safe on your PC"
+		return 0
+	fi
 	esp_mount; mkdir -p $ESPMNT/duo/gpt; F=$ESPMNT/duo/gpt/gpt-$(date +%Y%m%d-%H%M%S).bin
 	sgdisk --backup=$F $DISK > /dev/null || die "GPT backup failed"; sync; say "GPT backed up to ESP:${F#$ESPMNT}"
 }
@@ -51,6 +63,7 @@ status() {
 	elif blkid -o value -s TYPE $P | grep -q ext4; then e2fsck -n $P > /tmp/ldb-fsck.log 2>&1 && echo "   filesystem: clean" || echo "   filesystem: NEEDS REPAIR (duo-install repair) - $(tail -1 /tmp/ldb-fsck.log)"
 		mkdir -p $T; mount -o ro $P $T 2>/dev/null && { echo "   root: $(cat $T/etc/os-release 2>/dev/null | grep ^PRETTY | cut -d= -f2), / mode $(stat -c %a $T), init $( [ -x $T/sbin/init ] && echo ok || echo MISSING)"; umount $T; }
 	fi
+	has_esp || { echo "== no ESP: boot path = the phone's bootloader (fastboot boot an ABL image with duo.root=$LABEL)"; return 0; }
 	esp_mount; echo "== ESP boot files: $(cd $ESPMNT/duo 2>/dev/null && ls vmlinuz.efi initramfs.cpio.gz duo.dtb grub.cfg 2>/dev/null | tr '\n' ' ')"
 	grep -q "duo.root=$LABEL" $ESPMNT/duo/grub.cfg 2>/dev/null && echo "   GRUB entry for $LABEL: yes" || echo "   GRUB entry for $LABEL: MISSING (install/repair adds it)"
 }
@@ -83,6 +96,7 @@ partition() {
 
 boot_entry() {   # a GRUB entry that boots the workbench kernel and hands over to the LDB partition
 	[ "${LDB_NOBOOT:-0}" = 1 ] && { say "LDB_NOBOOT=1: GRUB entry not touched"; return 0; }
+	has_esp || { say "no ESP: no GRUB entry needed - boot it with: fastboot --set-active=a; fastboot boot <ABL image with duo.root=$LABEL duo.dual=1>"; return 0; }
 	esp_mount; C=$ESPMNT/duo/grub.cfg; [ -f $C ] || die "no /duo/grub.cfg on the ESP (install the boot files first)"
 	grep -q "duo.root=$LABEL" $C && { say "GRUB entry present"; return 0; }
 	L=$(grep -m1 'chainloader /duo/' $C | sed 's/ duo\.[a-z]*=[^ ]*//g; s/ #TESTARGS//')
@@ -112,7 +126,8 @@ install_image() {
 	if [ -n "$U" ] && [ ! -d $T/home/$U ]; then mkdir -p $T/home/$U; chown 10000:10000 $T/home/$U; chmod 700 $T/home/$U; say "created /home/$U"; fi
 	[ -n "$KEY" ] && { mkdir -p $T/root/.ssh; cat "$KEY" >> $T/root/.ssh/authorized_keys; chmod 700 $T/root/.ssh; chmod 600 $T/root/.ssh/authorized_keys; say "SSH key added for root"; }
 	: > $T/etc/machine-id; [ -x $T/sbin/init ] || { umount $T; die "the image has no /sbin/init"; }
-	sync; umount $T; boot_entry; say "installed. Boot it from GRUB (entry 'Linux Duo Bench')."
+	sync; umount $T; boot_entry
+	has_esp && say "installed. Boot it from GRUB (entry 'Linux Duo Bench')." || say "installed."
 }
 
 repair() {
