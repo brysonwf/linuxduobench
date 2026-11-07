@@ -6,6 +6,7 @@
 #   duo-install status                       what is where (read-only): GPT, the LDB partition, its health, ESP + GRUB
 #   duo-install partition --use <PARTLABEL>  take over an existing partition (renamed to linuxduobench)
 #   duo-install partition --new <SIZE>       make a new partition in free space at the end of the disk (e.g. 15G)
+#   duo-install partition --esp [SIZE]       make an EFI system partition (stock Android layout has none; untested)
 #   duo-install install <image.tar.zst> [--key <ssh.pub>]   format linuxduobench (ext4), unpack the image, boot entry
 #   duo-install repair                       fsck, fix / modes + owners, /dev/null, boot entry; then status
 #   duo-install backup-gpt | restore-gpt <file>   GPT backup on the ESP (/duo/gpt/) / put one back
@@ -13,13 +14,14 @@
 # Every change backs up the GPT to the ESP first and asks you to TYPE the partition's name. Refuses system/firmware
 # partitions, Windows (NTFS) and the ESP. Set DUO_YES=1 to skip the typing (scripts; you have been warned).
 set -u
-DISK=/dev/sda; LABEL=linuxduobench; ESPMNT=/mnt/esp; T=/mnt/ldb
+DISK=/dev/sda; LABEL=${LDB_LABEL:-linuxduobench}; ESPMNT=/mnt/esp; T=/mnt/ldb   # LDB_LABEL=spare: an older install
 PROTECT="EFIESP esp boot_a boot_b vbmeta_a vbmeta_b dtbo_a dtbo_b modem_a modem_b persist misc metadata frp super vendor_a
          vendor_b system_a system_b xbl_a xbl_b abl_a abl_b tz_a tz_b fsg modemst1 modemst2 fsc ssd keystore userdata win"
 say() { echo "duo-install: $*"; }
 die() { echo "duo-install: ERROR: $*" >&2; exit 1; }
 
-partdev() {   # PARTLABEL -> /dev/sdXN
+partdev() {   # PARTLABEL -> /dev/sdXN  (LDB_DEV=<device> overrides the LDB partition: tests on a loop device)
+	[ "$1" = "$LABEL" ] && [ -n "${LDB_DEV:-}" ] && { echo "$LDB_DEV"; return 0; }
 	for d in /sys/class/block/sd*; do grep -q "^PARTNAME=$1\$" $d/uevent 2>/dev/null && { echo /dev/${d##*/}; return 0; }; done
 	return 1
 }
@@ -41,7 +43,7 @@ rereadpt() { blockdev --rereadpt $DISK 2>/dev/null || partprobe $DISK 2>/dev/nul
 
 status() {
 	echo "== disk $DISK"; sgdisk -p $DISK 2>/dev/null | sed -n '/^Number/,$p'
-	echo "== free space: $(sgdisk -F $DISK) .. $(sgdisk -E $DISK) (first/last usable free sector)"
+	echo "== $(sgdisk -p $DISK 2>/dev/null | grep -i 'total free space' | sed 's/^ *//')"
 	P=$(partdev $LABEL) || { echo "== no partition named '$LABEL' (use: duo-install partition --use <name> | --new <size>)"; return 0; }
 	echo "== $LABEL = $P ($(( $(cat /sys/class/block/${P##*/}/size) / 2048 )) MiB), $(blkid -o export $P | grep -E '^(TYPE|LABEL)=' | tr '\n' ' ')"
 	if mountpoint -q $T || grep -q "^$P " /proc/mounts; then echo "   mounted - fsck skipped"
@@ -67,11 +69,19 @@ partition() {
 		confirm new "a new $S partition '$LABEL' in the free space at the end of $DISK"
 		backup_gpt; sgdisk -n 0:0:+$S -c 0:$LABEL -t 0:8300 $DISK || die "no room for $S (see status: free space)"; rereadpt
 		say "created $(partdev $LABEL)";;
-	*) die "partition --use <PARTLABEL> | --new <SIZE>";;
+	--esp) S=${2:-256M}   # a stock Android Duo has no ESP (docs/research/workbench/no-windows-layout.md) - UNTESTED
+		partdev EFIESP > /dev/null && die "an EFIESP partition already exists"; partdev esp > /dev/null && die "an esp partition already exists"
+		confirm esp "a new $S FAT32 EFI system partition 'esp' in the free space of $DISK"
+		backup_gpt 2>/dev/null || say "(no ESP yet: GPT backup skipped - make one with sgdisk --backup first)"
+		sgdisk -n 0:0:+$S -c 0:esp -t 0:ef00 $DISK || die "no room for $S"; rereadpt
+		E=$(partdev esp) || die "new ESP not found"; mkfs.vfat -F 32 -n EFIESP $E > /dev/null || die "mkfs.vfat failed"
+		say "created ESP $E (copy GRUB to EFI/Boot/bootaa64.efi and the /duo/ files next)";;
+	*) die "partition --use <PARTLABEL> | --new <SIZE> | --esp [SIZE]";;
 	esac
 }
 
 boot_entry() {   # a GRUB entry that boots the workbench kernel and hands over to the LDB partition
+	[ "${LDB_NOBOOT:-0}" = 1 ] && { say "LDB_NOBOOT=1: GRUB entry not touched"; return 0; }
 	esp_mount; C=$ESPMNT/duo/grub.cfg; [ -f $C ] || die "no /duo/grub.cfg on the ESP (install the boot files first)"
 	grep -q "duo.root=$LABEL" $C && { say "GRUB entry present"; return 0; }
 	L=$(grep -m1 'chainloader /duo/' $C | sed 's/ duo\.[a-z]*=[^ ]*//g; s/ #TESTARGS//')
@@ -92,10 +102,13 @@ install_image() {
 	P=$(partdev $LABEL) || die "no '$LABEL' partition (duo-install partition ...)"
 	grep -q "^$P " /proc/mounts && die "$P is mounted"
 	confirm "$LABEL" "FORMAT $P ($LABEL) and install $(basename $I)"
-	backup_gpt; mkfs.ext4 -F -q -L $LABEL $P || die "mkfs failed"
+	[ -n "${LDB_DEV:-}" ] || backup_gpt; mkfs.ext4 -F -q -L $LABEL $P || die "mkfs failed"
 	mkdir -p $T; mount $P $T || die "mount failed"
 	say "unpacking $(basename $I) ..."; zstd -dc "$I" | tar -xpf - -C $T --numeric-owner || { umount $T; die "unpack failed"; }
 	fixperms $T
+	# a release image has an empty /home (make-ldb-image.sh --release): the auto-login user (pmOS uid 10000) needs one
+	U=$(awk -F: '$3==10000{print $1}' $T/etc/passwd 2>/dev/null)
+	if [ -n "$U" ] && [ ! -d $T/home/$U ]; then mkdir -p $T/home/$U; chown 10000:10000 $T/home/$U; chmod 700 $T/home/$U; say "created /home/$U"; fi
 	[ -n "$KEY" ] && { mkdir -p $T/root/.ssh; cat "$KEY" >> $T/root/.ssh/authorized_keys; chmod 700 $T/root/.ssh; chmod 600 $T/root/.ssh/authorized_keys; say "SSH key added for root"; }
 	: > $T/etc/machine-id; [ -x $T/sbin/init ] || { umount $T; die "the image has no /sbin/init"; }
 	sync; umount $T; boot_entry; say "installed. Boot it from GRUB (entry 'Linux Duo Bench')."
