@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:45 -0500
-Subject: [PATCH 40/52] drm/msm: TEMPORARY - no automatic error snapshots
- (Surface Duo workbench)
+Subject: [PATCH] drm/msm: TEMPORARY - no automatic error snapshots (Surface
+ Duo workbench)
 
 Error snapshots aborted on an unclocked DP block after an HDMI unplug. The DP snapshot fix above should make this
 unnecessary; this commit stays until a dock unplug test proves it (then it is dropped).

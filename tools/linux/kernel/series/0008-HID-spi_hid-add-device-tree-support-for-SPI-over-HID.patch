@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jarrett Schultz <jaschultz@microsoft.com>
 Date: Tue, 24 Mar 2026 06:39:41 +0000
-Subject: [PATCH 08/52] HID: spi_hid: add device tree support for SPI over HID
+Subject: [PATCH] HID: spi_hid: add device tree support for SPI over HID
 
 Signed-off-by: Dmitry Antipov <dmanti@microsoft.com>
 Signed-off-by: Jingyuan Liang <jingyliang@chromium.org>

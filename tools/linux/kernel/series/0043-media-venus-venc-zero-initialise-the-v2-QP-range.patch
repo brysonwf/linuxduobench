@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:46 -0500
-Subject: [PATCH 43/52] media: venus: venc: zero-initialise the v2 QP range
+Subject: [PATCH] media: venus: venc: zero-initialise the v2 QP range
 
 venc_set_properties() sends struct hfi_quantization_range_v2 with only some fields set; the rest is stack garbage.
 The SM8150 firmware hung on it. Initialise the struct.

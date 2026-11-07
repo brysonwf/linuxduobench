@@ -4,6 +4,7 @@
 # appends it after the default initramfs, so these .ko files replace the old ones - a new kernel can be boot-tested
 # without a second full initramfs on the 256 MiB ESP. imx351 (still out of tree) is built against the same build.
 # usage (WSL root): pack-test-modules.sh <repo> <build-dir> <src-tree> <default-initramfs.cpio.gz> <out-dir>
+# also writes <out-dir>/duo-mods-<release>.tar.gz, the same set for postmarketOS (copy it to artifacts/local/ for prepare)
 set -e
 REPO=$1; B=$2; S=$3; IRD=$4; OUT=$5; L=$REPO/tools/linux
 mkdir -p $OUT; T=$(mktemp -d)
@@ -28,4 +29,11 @@ for k in $(find $T/root -name '*.ko'); do m=$(modinfo -F vermagic $k | cut -d' '
 (cd $T/root && find lib $( [ -f init ] && echo init ) | cpio -o -H newc -R 0:0 2>/dev/null) | gzip -9 > $OUT/test-extra.gz	# paths only, never "."
 cp $B/arch/arm64/boot/vmlinuz.efi $OUT/vmlinuz.efi
 echo "$N modules for $V -> $OUT/test-extra.gz ($(du -k $OUT/test-extra.gz | cut -f1) KB), vmlinuz.efi $(du -k $OUT/vmlinuz.efi | cut -f1) KB"
-md5sum $OUT/test-extra.gz $OUT/vmlinuz.efi; rm -rf $T
+md5sum $OUT/test-extra.gz $OUT/vmlinuz.efi
+# the same modules for postmarketOS: duo-mods-<release>.tar.gz (duo-pmos-prepare.sh unpacks it to /lib/duo/<release>/,
+# which duo-hw / duo-charger load first) + qcom-pon (power key; pmOS has no initramfs copy of it). Paths only, root-owned.
+P=$(find $B -name qcom-pon.ko -path '*/drivers/*' | head -1); [ -n "$P" ] || { echo "qcom-pon.ko missing in $B"; exit 1; }
+cp $P $T/root/lib/duo/qcom-pon.ko
+(cd $T/root/lib/duo && tar --owner=0 --group=0 -czf $OUT/duo-mods-$V.tar.gz $(ls))
+echo "pmOS set: $OUT/duo-mods-$V.tar.gz ($(tar -tzf $OUT/duo-mods-$V.tar.gz | grep -c '\.ko$') modules)"
+rm -rf $T

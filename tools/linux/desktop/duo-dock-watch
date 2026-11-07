@@ -1,0 +1,35 @@
+#!/bin/sh
+# Surface Duo: USB-C dock -> keyboard mode (Bryson 2026-11-07: "make sure our usb c dock stuff works great and
+# automatically recognizes and switches to the keyboard mode when plugged in").
+# Runs as the session user inside Phosh (autostart org.duo.DockWatch.desktop). Follows the DisplayPort connector the
+# dock drives (card*-DP-*, the USB-C DP alt mode) through udev DRM events and acts on EDGES only:
+#   plugged in   -> start duo-keyboard (keyboard on DSI-1, the other screen becomes the landscape desktop)
+#   unplugged    -> SIGTERM the duo-keyboard THIS watcher started (it restores phone mode itself)
+# Exiting the keyboard by hand while docked is respected (no relaunch until the next plug-in); a keyboard started by
+# hand is never killed. DUO_DOCK_DRYRUN=1 only logs. Log: $XDG_RUNTIME_DIR/duo-dock-watch.log
+L=${XDG_RUNTIME_DIR:-/tmp}/duo-dock-watch.log
+PIDF=${XDG_RUNTIME_DIR:-/tmp}/duo-dock-keyboard.pid
+log() { echo "$(date +%T) $*" >> "$L"; }
+state() { for s in /sys/class/drm/card*-DP-*/status; do [ "$(cat "$s" 2>/dev/null)" = connected ] && { echo docked; return; }; done; echo undocked; }
+ours() { [ -s "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }
+apply() {
+  case "$1" in
+    docked)
+      if ours || pgrep -f duo-keyboard.py >/dev/null; then log "docked: keyboard already running"; return; fi
+      log "docked -> keyboard mode"
+      [ "${DUO_DOCK_DRYRUN:-0}" = 1 ] && return
+      setsid duo-keyboard >/dev/null 2>&1 < /dev/null & echo $! > "$PIDF" ;;
+    undocked)
+      if ours; then log "undocked -> phone mode"; [ "${DUO_DOCK_DRYRUN:-0}" = 1 ] || kill -TERM "$(cat "$PIDF")"; fi
+      rm -f "$PIDF" ;;
+  esac
+}
+last=$(state); log "start: $last"
+[ "$last" = docked ] && apply docked     # docked before login: same as plugging in
+udevadm monitor --udev --subsystem-match=drm 2>/dev/null | while read -r line; do
+  case "$line" in *change*|*add*|*remove*) ;; *) continue ;; esac
+  sleep 1                                 # let the connector settle (DP link training, EDID read)
+  now=$(state)
+  [ "$now" = "$last" ] && continue
+  log "edge: $last -> $now"; last=$now; apply "$now"
+done

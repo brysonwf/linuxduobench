@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Casey Connolly <casey.connolly@linaro.org>
 Date: Thu, 19 Jun 2025 16:55:16 +0200
-Subject: [PATCH 28/52] power: supply: qcom_smbx: remove unused registers
+Subject: [PATCH] power: supply: qcom_smbx: remove unused registers
 
 Remove registers and bits that aren't used to make things a bit more
 readable.

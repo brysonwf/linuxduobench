@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:47 -0500
-Subject: [PATCH 48/52] arm64: dts: qcom: sm8150-microsoft-surface-duo:
- describe the workbench hardware
+Subject: [PATCH] arm64: dts: qcom: sm8150-microsoft-surface-duo: describe the
+ workbench hardware
 
 Panels, touch, audio (WCD9340 + WSA8815, DMIC2/3), charger, GPU, sensors DSPs, Wi-Fi/BT, USB-C, Venus, CAMSS +
 IMX351 (rotation 90, verified) + DW9719 lens, flash LED, haptics, as dtsi files included by the board DTS.

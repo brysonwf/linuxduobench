@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Casey Connolly <casey.connolly@linaro.org>
 Date: Thu, 19 Jun 2025 16:55:17 +0200
-Subject: [PATCH 29/52] power: supply: qcom_smbx: add smb5 support
+Subject: [PATCH] power: supply: qcom_smbx: add smb5 support
 
 Introduce support for the SMB5 charger found on pm8150b and other more
 modern Qualcomm SoCs.

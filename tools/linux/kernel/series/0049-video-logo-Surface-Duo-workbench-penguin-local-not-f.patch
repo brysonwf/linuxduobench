@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:48 -0500
-Subject: [PATCH 49/52] video/logo: Surface Duo workbench penguin (local, not
- for upstream)
+Subject: [PATCH] video/logo: Surface Duo workbench penguin (local, not for
+ upstream)
 
 ---
  drivers/video/logo/logo_linux_clut224.ppm | 1864 +++------------------

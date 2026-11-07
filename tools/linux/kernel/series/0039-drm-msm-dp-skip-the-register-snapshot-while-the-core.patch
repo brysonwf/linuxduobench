@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:44 -0500
-Subject: [PATCH 39/52] drm/msm/dp: skip the register snapshot while the core
- or PHY is off
+Subject: [PATCH] drm/msm/dp: skip the register snapshot while the core or PHY
+ is off
 
 After a cable unplug power_on can still be set while the DP core and PHY are already off; dumping the registers
 then reads an unclocked block and hangs the SoC. Check core_initialized and phy_initialized too.

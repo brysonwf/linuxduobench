@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Casey Connolly <casey.connolly@linaro.org>
 Date: Thu, 19 Jun 2025 16:55:19 +0200
-Subject: [PATCH 30/52] power: supply: qcom_smbx: program aicl rerun time
+Subject: [PATCH] power: supply: qcom_smbx: program aicl rerun time
 
 We don't know what the bootloader programmed here, but we want to have a
 consistent value. Program the automatic input current limit detection to

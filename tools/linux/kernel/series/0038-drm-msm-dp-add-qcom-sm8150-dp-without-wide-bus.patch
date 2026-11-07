@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:44 -0500
-Subject: [PATCH 38/52] drm/msm/dp: add qcom,sm8150-dp without wide bus
+Subject: [PATCH] drm/msm/dp: add qcom,sm8150-dp without wide bus
 
 SM8150 (DPU 5.0) has no DP wide bus: with the sc7180/sm8350 descriptor the picture on an external monitor is
 sheared. Use the sdm845 descriptor for qcom,sm8150-dp.

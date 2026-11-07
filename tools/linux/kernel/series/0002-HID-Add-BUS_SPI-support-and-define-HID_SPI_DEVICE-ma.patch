@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jarrett Schultz <jaschultz@microsoft.com>
 Date: Tue, 24 Mar 2026 06:39:35 +0000
-Subject: [PATCH 02/52] HID: Add BUS_SPI support and define HID_SPI_DEVICE
- macro
+Subject: [PATCH] HID: Add BUS_SPI support and define HID_SPI_DEVICE macro
 
 If connecting a hid_device with bus field indicating BUS_SPI print out
 "SPI" in the debug print.

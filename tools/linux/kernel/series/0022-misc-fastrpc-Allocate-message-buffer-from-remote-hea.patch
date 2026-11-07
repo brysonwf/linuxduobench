@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Robin Snyders <robin@snyders.xyz>
 Date: Sat, 3 Oct 2026 20:35:59 +0530
-Subject: [PATCH 22/52] misc: fastrpc: Allocate message buffer from remote heap
- for sensors PD
+Subject: [PATCH] misc: fastrpc: Allocate message buffer from remote heap for
+ sensors PD
 
 The sensors protection domain reaches the message buffer directly rather
 than through its context bank, so it requires an allocation from the

@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:47 -0500
-Subject: [PATCH 47/52] HID: add spi-hid-duo, the Surface Duo digitizer
- transport
+Subject: [PATCH] HID: add spi-hid-duo, the Surface Duo digitizer transport
 
 Microsoft's v0.9 HID-over-SPI driver from their Surface Duo kernel, ported to v6.19: one HID device per screen,
 the digitizer's heatmap reports for iptsd. (To be replaced by the upstream spi-hid series plus Duo quirks.)
@@ -13,7 +12,7 @@ the digitizer's heatmap reports for iptsd. (To be replaced by the upstream spi-h
  drivers/hid/spi-hid-duo/Makefile              |    3 +
  drivers/hid/spi-hid-duo/spi-hid-bus.c         |  261 +++++
  drivers/hid/spi-hid-duo/spi-hid-bus.h         |  132 +++
- drivers/hid/spi-hid-duo/spi-hid-core.c        | 1011 +++++++++++++++++
+ drivers/hid/spi-hid-duo/spi-hid-core.c        | 1010 +++++++++++++++++
  drivers/hid/spi-hid-duo/spi-hid-dev.c         |  507 +++++++++
  drivers/hid/spi-hid-duo/spi-hid-dev.h         |  139 +++
  .../spi-hid-duo/spi-hid-device-descriptor.h   |  104 ++
@@ -21,7 +20,7 @@ the digitizer's heatmap reports for iptsd. (To be replaced by the upstream spi-h
  drivers/hid/spi-hid-duo/spi-hid-power.h       |  100 ++
  drivers/hid/spi-hid-duo/spi-hid-protocol.h    |  208 ++++
  drivers/hid/spi-hid-duo/spi-hid_trace.h       |  198 ++++
- 14 files changed, 2934 insertions(+)
+ 14 files changed, 2933 insertions(+)
  create mode 100644 drivers/hid/spi-hid-duo/Kconfig
  create mode 100644 drivers/hid/spi-hid-duo/Makefile
  create mode 100644 drivers/hid/spi-hid-duo/spi-hid-bus.c
@@ -486,10 +485,10 @@ index 000000000..75ae70f2e
 \ No newline at end of file
 diff --git a/drivers/hid/spi-hid-duo/spi-hid-core.c b/drivers/hid/spi-hid-duo/spi-hid-core.c
 new file mode 100644
-index 000000000..ac9567727
+index 000000000..01739072f
 --- /dev/null
 +++ b/drivers/hid/spi-hid-duo/spi-hid-core.c
-@@ -0,0 +1,1011 @@
+@@ -0,0 +1,1010 @@
 +/*
 + * HID over SPI protocol implementation
 + * spi-hid-core.h
@@ -733,9 +732,8 @@ index 000000000..ac9567727
 +	ret = spi_hid_sync_request(shid, shid->dev.desc.command_register, &report);
 +	if (ret || shid->response.len < 1 || shid->response.data[0] != arg_buf[0]) {
 +		dev_err(&shid->spi->dev,
-+				"%s power command not acked by device, \
-+				ret: %d, len: %d, arg: 0x%x ack: 0x%x\n",
-+				ret, shid->response.len, shid->response.data[0], arg_buf[0], __func__);
++				"%s power command not acked by device, ret: %d, len: %d, ack: 0x%x arg: 0x%x\n",
++				__func__, ret, shid->response.len, shid->response.data[0], arg_buf[0]);
 +		ret = -1;
 +	}
 +	return ret;
@@ -761,7 +759,7 @@ index 000000000..ac9567727
 +			if (mode == SPI_HID_POWER_MODE_ACTIVE)
 +				return spi_hid_command_acked(shid, SPI_HID_COMMAND_SET_POWER,
 +					&mode, sizeof(mode));
-+			// fallthrough
++			fallthrough;
 +		case SPI_HID_POWER_SUPPORT_NO_RESP:
 +			ret = spi_hid_command(shid, SPI_HID_COMMAND_SET_POWER,
 +					&mode, sizeof(mode));
@@ -1188,7 +1186,7 @@ index 000000000..ac9567727
 +
 +	if (!hid || IS_ERR(hid)) {
 +		dev_err(&shid->spi->dev,
-+				"Failed to allocate hid device: %d\n", PTR_ERR(hid));
++				"Failed to allocate hid device: %pe\n", hid);
 +		return;
 +	}
 +	dev_dbg(&shid->spi->dev, "Received device descriptor\n");
@@ -1503,7 +1501,7 @@ index 000000000..ac9567727
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/hid/spi-hid-duo/spi-hid-dev.c b/drivers/hid/spi-hid-duo/spi-hid-dev.c
 new file mode 100644
-index 000000000..d6a84d0eb
+index 000000000..bdbaed186
 --- /dev/null
 +++ b/drivers/hid/spi-hid-duo/spi-hid-dev.c
 @@ -0,0 +1,507 @@
@@ -1638,7 +1636,7 @@ index 000000000..d6a84d0eb
 +	spi_hid_input_body(buf->body.body, &body);
 +
 +        if (body.content_id == 0 || body.content_id == 0xFF) {
-+                dev_warn(&dev->spi->dev, "Received bad ID: %u, header.report_length: %u, content_length: %u, buf_len: %u\n",
++                dev_warn(&dev->spi->dev, "Received bad ID: %u, header.report_length: %u, content_length: %u, buf_len: %zu\n",
 +                        body.content_id, header.report_length, body.content_length, test_bit(SPI_HID_DEV_READY, &dev->flags) ?
 +                        (dev->desc.max_input_length - sizeof(struct spi_hid_input_buf) - SPI_HID_INPUT_BODY_LEN) :
 +                        sizeof(struct spi_hid_device_desc_raw));
@@ -1651,7 +1649,7 @@ index 000000000..d6a84d0eb
 +                        spi_hid_pool_drop_input(&dev->input.buf, buf);
 +                        reenable_irq = 1;
 +                }
-+                dev_err(&dev->spi->dev, "Received bad content_length: %u, header.report_length: %u, ID: %u, buf_len: %u\n",
++                dev_err(&dev->spi->dev, "Received bad content_length: %u, header.report_length: %u, ID: %u, buf_len: %zu\n",
 +                        body.content_length, header.report_length, body.content_id, test_bit(SPI_HID_DEV_READY, &dev->flags) ?
 +                        (dev->desc.max_input_length - sizeof(struct spi_hid_input_buf) - SPI_HID_INPUT_BODY_LEN) :
 +                        sizeof(struct spi_hid_device_desc_raw));
@@ -1674,7 +1672,7 @@ index 000000000..d6a84d0eb
 +                                schedule_work(&dev->buffer_alloc_work);
 +                                break;
 +                        }
-+                        /* fall through */
++                        fallthrough;
 +                case SPI_HID_REPORT_TYPE_COMMAND_RESP:
 +                case SPI_HID_REPORT_TYPE_GET_FEATURE_RESP:
 +                case SPI_HID_REPORT_TYPE_REPORT_DESC:
@@ -1850,7 +1848,7 @@ index 000000000..d6a84d0eb
 +		// We'll assume it is. buf->size is the size of the content buffer (no body)
 +		if (padded_length > dev->desc.max_output_length + sizeof(buf->body)) {
 +			dev_err(&dev->bus.spi->dev,
-+					"Output report bigger than max size ((%d +) %d (+ %d) > %d)\n",
++					"Output report bigger than max size ((%zu +) %d (+ %d) > %zu)\n",
 +					sizeof(buf->body), padded_length, padding,
 +					dev->desc.max_output_length + sizeof(buf->body));
 +			err = -E2BIG;
@@ -1998,7 +1996,7 @@ index 000000000..d6a84d0eb
 +        memset(&dev->input.buf, 0, sizeof(struct spi_hid_pool));
 +	dev->input.init_buf = kzalloc(sizeof(spi_hid_input_init_buf), GFP_KERNEL);
 +	if (!dev->input.init_buf) {
-+		dev_err(&dev->spi->dev, "Failed to alloc init_buf, no memory\n", __func__);
++		dev_err(&dev->spi->dev, "Failed to alloc init_buf, no memory\n");
 +		return -ENOMEM;
 +	}
 +	INIT_WORK(&dev->buffer_alloc_work, spi_hid_dev_buffer_alloc_work);
@@ -2539,7 +2537,7 @@ index 000000000..743e9302d
 +#endif
 diff --git a/drivers/hid/spi-hid-duo/spi-hid-power.h b/drivers/hid/spi-hid-duo/spi-hid-power.h
 new file mode 100644
-index 000000000..6ac69659b
+index 000000000..9cba3be66
 --- /dev/null
 +++ b/drivers/hid/spi-hid-duo/spi-hid-power.h
 @@ -0,0 +1,100 @@
@@ -2572,31 +2570,31 @@ index 000000000..6ac69659b
 +	pwr->supply = devm_regulator_get(dev, "vdd");
 +	if (IS_ERR(pwr->supply)) {
 +		if (PTR_ERR(pwr->supply) != -EPROBE_DEFER)
-+			dev_err(dev, "Failed to get regulator: %d\n", PTR_ERR(pwr->supply));
++			dev_err(dev, "Failed to get regulator: %pe\n", pwr->supply);
 +		return PTR_ERR(pwr->supply);
 +	}
 +
 +	pwr->pinctrl = devm_pinctrl_get(dev);
 +	if (IS_ERR_OR_NULL(pwr->pinctrl)) {
-+		dev_err(dev, "Could not get pinctrl handle: %d\n",
++		dev_err(dev, "Could not get pinctrl handle: %pe\n",
 +				pwr->pinctrl);
 +		return PTR_ERR(pwr->pinctrl);
 +	}
 +	pwr->pinctrl_reset = pinctrl_lookup_state(pwr->pinctrl, "reset");
 +	if (IS_ERR_OR_NULL(pwr->pinctrl)) {
-+		dev_err(dev, "Could not get pinctrl reset: %d\n",
++		dev_err(dev, "Could not get pinctrl reset: %pe\n",
 +				pwr->pinctrl);
 +		return PTR_ERR(pwr->pinctrl);
 +	}
 +	pwr->pinctrl_active = pinctrl_lookup_state(pwr->pinctrl, "active");
 +	if (IS_ERR_OR_NULL(pwr->pinctrl)) {
-+		dev_err(dev, "Could not get pinctrl active: %d\n",
++		dev_err(dev, "Could not get pinctrl active: %pe\n",
 +				pwr->pinctrl);
 +		return PTR_ERR(pwr->pinctrl);
 +	}
 +	pwr->pinctrl_sleep = pinctrl_lookup_state(pwr->pinctrl, "sleep");
 +	if (IS_ERR_OR_NULL(pwr->pinctrl)) {
-+		dev_err(dev, "Could not get pinctrl sleep: %d\n",
++		dev_err(dev, "Could not get pinctrl sleep: %pe\n",
 +				pwr->pinctrl);
 +		return PTR_ERR(pwr->pinctrl);
 +	}
@@ -2861,7 +2859,7 @@ index 000000000..40548db3d
 \ No newline at end of file
 diff --git a/drivers/hid/spi-hid-duo/spi-hid_trace.h b/drivers/hid/spi-hid-duo/spi-hid_trace.h
 new file mode 100644
-index 000000000..559876e2b
+index 000000000..50ec90bed
 --- /dev/null
 +++ b/drivers/hid/spi-hid-duo/spi-hid_trace.h
 @@ -0,0 +1,198 @@
@@ -3011,7 +3009,7 @@ index 000000000..559876e2b
 +		__assign_str(dev);
 +		__entry->len = len;
 +	),
-+	TP_printk("dev %s len",
++	TP_printk("dev %s len %u",
 +		__get_str(dev),
 +		__entry->len
 +	)

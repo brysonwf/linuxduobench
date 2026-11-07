@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Angela Czubak <acz@semihalf.com>
 Date: Tue, 24 Mar 2026 06:39:40 +0000
-Subject: [PATCH 07/52] HID: spi_hid: add ACPI support for SPI over HID
+Subject: [PATCH] HID: spi_hid: add ACPI support for SPI over HID
 
 Detect SPI HID devices described in ACPI.
 

@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Angela Czubak <acz@semihalf.com>
 Date: Tue, 24 Mar 2026 06:39:36 +0000
-Subject: [PATCH 03/52] HID: spi-hid: add transport driver skeleton for HID
- over SPI bus
+Subject: [PATCH] HID: spi-hid: add transport driver skeleton for HID over SPI
+ bus
 
 Create spi-hid folder and add Kconfig and Makefile for spi-hid driver.
 Add basic device structure, definitions, and probe/remove functions.

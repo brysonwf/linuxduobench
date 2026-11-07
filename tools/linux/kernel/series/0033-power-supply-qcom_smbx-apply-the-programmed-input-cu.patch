@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:42 -0500
-Subject: [PATCH 33/52] power: supply: qcom_smbx: apply the programmed input
- current limit without APSD
+Subject: [PATCH] power: supply: qcom_smbx: apply the programmed input current
+ limit without APSD
 
 When APSD never completes - a PC port while the USB controller is in device mode owns D+/D- - the programmed
 USBIN current limit is ignored and the input stays at the default. Set ICL_OVERRIDE after writing the limit so the

@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:45 -0500
-Subject: [PATCH 41/52] phy: qcom: qmp-combo: defer an orientation change while
- DP is powered
+Subject: [PATCH] phy: qcom: qmp-combo: defer an orientation change while DP is
+ powered
 
 A Type-C orientation change resets the combo PHY, which stops the DP PLL under a running DP stream and hangs the
 display pipe (seen on an HDMI dock unplug). Defer the reset until DP powers off.

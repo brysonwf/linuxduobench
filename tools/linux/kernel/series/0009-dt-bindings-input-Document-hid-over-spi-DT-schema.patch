@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jingyuan Liang <jingyliang@chromium.org>
 Date: Tue, 24 Mar 2026 06:39:42 +0000
-Subject: [PATCH 09/52] dt-bindings: input: Document hid-over-spi DT schema
+Subject: [PATCH] dt-bindings: input: Document hid-over-spi DT schema
 
 Documentation describes the required and optional properties for
 implementing Device Tree for a Microsoft G6 Touch Digitizer that

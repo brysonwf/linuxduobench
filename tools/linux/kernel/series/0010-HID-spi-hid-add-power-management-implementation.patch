@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jingyuan Liang <jingyliang@chromium.org>
 Date: Tue, 24 Mar 2026 06:39:43 +0000
-Subject: [PATCH 10/52] HID: spi-hid: add power management implementation
+Subject: [PATCH] HID: spi-hid: add power management implementation
 
 Implement HID over SPI driver power management callbacks.
 

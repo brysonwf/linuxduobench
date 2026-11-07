@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Tue, 6 Jan 2026 03:01:11 +0200
-Subject: [PATCH 19/52] regulator: dt-bindings: qcom,wcn3990-pmu: describe PMUs
- on WCN39xx
+Subject: [PATCH] regulator: dt-bindings: qcom,wcn3990-pmu: describe PMUs on
+ WCN39xx
 
 WCN3990 and other similar WiFi/BT chips incorporate a simple on-chip PMU
 (clearly described as such in the documentation). Provide DT schema

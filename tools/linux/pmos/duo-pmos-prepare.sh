@@ -63,6 +63,8 @@ for f in deviceinfo:usr/share/deviceinfo/deviceinfo duo-hw.initd:etc/init.d/duo-
          ucm/Microsoft/SurfaceDuo/HiFi.conf:usr/share/alsa/ucm2/Microsoft/SurfaceDuo/HiFi.conf \
          ucm/Microsoft/SurfaceDuo/Speaker.conf:usr/share/alsa/ucm2/Microsoft/SurfaceDuo/Speaker.conf \
          wireplumber/51-duo-no-loopback.conf:etc/wireplumber/wireplumber.conf.d/51-duo-no-loopback.conf \
+         pipewire/60-duo-speaker-tuning.conf:etc/pipewire/pipewire.conf.d/60-duo-speaker-tuning.conf \
+         nftables/02_duo_trusted_only.nft:etc/nftables.d/02_duo_trusted_only.nft \
          78-duo-mm-qcom-soc.rules:etc/udev/rules.d/78-duo-mm-qcom-soc.rules \
          79-duo-uinput.rules:etc/udev/rules.d/79-duo-uinput.rules \
          80-duo-udisks-hide-ufs.rules:etc/udev/rules.d/80-duo-udisks-hide-ufs.rules \
@@ -80,6 +82,7 @@ for f in deviceinfo:usr/share/deviceinfo/deviceinfo duo-hw.initd:etc/init.d/duo-
          81-duo-edge-touch.rules:etc/udev/rules.d/81-duo-edge-touch.rules \
          50-duo-sensor-claim.rules:etc/polkit-1/rules.d/50-duo-sensor-claim.rules \
          ../desktop/duo-edge.py:usr/local/bin/duo-edge.py ../desktop/org.duo.Edge.desktop:etc/xdg/autostart/org.duo.Edge.desktop \
+         ../desktop/duo-dock-watch:usr/local/bin/duo-dock-watch ../desktop/org.duo.DockWatch.desktop:etc/xdg/autostart/org.duo.DockWatch.desktop \
          ../camera/duo-autofocus.py:usr/local/bin/duo-autofocus.py ../camera/org.duo.Autofocus.desktop:etc/xdg/autostart/org.duo.Autofocus.desktop; do
 # duo-edge.py (2026-11-06): hinge-band touch correction + outer-edge swipe moves the app to the other screen (Phosh)
 # (the hinge tabs, duo-screen-tab, were dropped 2026-11-06 - Bryson; the script stays in the repo)
@@ -125,7 +128,7 @@ ssh $O $H "R=$R
   chmod 755 \$R/etc/init.d/duo-charger \$R/usr/local/sbin/duo-charger-guard.sh; chroot \$R rc-update add duo-charger default > /dev/null
   # Microsoft's sw-JEITA + step charge profile (android-parity.md item 3; enabled 2026-11-07)
   mkdir -p \$R/etc/duo; [ -f \$R/etc/duo/charge-profile ] || echo android > \$R/etc/duo/charge-profile
-  chmod 755 \$R/usr/local/bin/duo-keyboard \$R/usr/local/bin/duo-keyboard.py \$R/usr/local/bin/duo-touchpad.py \$R/usr/local/bin/duo-tapbox.py \$R/usr/local/sbin/duo-touch-calib.py \$R/usr/local/bin/duo-move-window \$R/usr/local/bin/duo-display-mode \$R/usr/local/bin/duo-edge.py \$R/usr/local/bin/duo-autofocus.py
+  chmod 755 \$R/usr/local/bin/duo-keyboard \$R/usr/local/bin/duo-keyboard.py \$R/usr/local/bin/duo-touchpad.py \$R/usr/local/bin/duo-tapbox.py \$R/usr/local/sbin/duo-touch-calib.py \$R/usr/local/bin/duo-move-window \$R/usr/local/bin/duo-display-mode \$R/usr/local/bin/duo-edge.py \$R/usr/local/bin/duo-dock-watch \$R/usr/local/bin/duo-autofocus.py
   # watchdog takeover from the initramfs bridge feeder (boot runlevel = early, before sshd/tinydm)
   chmod 755 \$R/etc/init.d/duo-watchdog \$R/usr/local/sbin/duo-wdt-feeder; chroot \$R rc-update add duo-watchdog boot > /dev/null
   # Linux Duo Bench boot animation: plays from the boot runlevel, ended before tinydm (Phosh needs the panels)
@@ -170,7 +173,13 @@ ssh $O $H "R=$R
   chroot \$R dconf update && echo 'dconf: touchscreen -> output mapping (left 0C02 = DSI-1, right 0C01 = DSI-2)'
   # iio-sensor-proxy (libssc build) finds the SLPI sensors through this tag on the FastRPC device (D4, 2026-11-06)
   mkdir -p \$R/etc/udev/rules.d
-  printf '# Surface Duo: SLPI sensors via hexagonrpcd + libssc for iio-sensor-proxy (duo-sensors service)\nSUBSYSTEM==\"misc\", KERNEL==\"fastrpc-*\", ENV{IIO_SENSOR_PROXY_TYPE}=\"ssc-accel ssc-compass\", ENV{ACCEL_MOUNT_MATRIX}=\"-1, 0, 0; 0, -1, 0; 0, 0, 1\"\n' > \$R/etc/udev/rules.d/81-duo-ssc.rules
+  # light + proximity only with OUR libssc (sensors/duo-libssc-build-pmos.sh: stock 0.2.2's open_sync waits for a first
+  # report that on-change sensors never send -> the proxy's main loop froze, 2026-11-07); marker = that library's md5
+  SSC='ssc-accel ssc-compass'
+  [ -s \$R/etc/duo/libssc-patched.md5 ] && [ \"\$(md5sum \$R/usr/lib/libssc.so.0 | cut -d' ' -f1)\" = \"\$(cat \$R/etc/duo/libssc-patched.md5)\" ] &&
+    SSC='ssc-accel ssc-light ssc-proximity ssc-compass'
+  echo \"iio-sensor-proxy sensors: \$SSC\"
+  printf '# Surface Duo: SLPI sensors via hexagonrpcd + libssc for iio-sensor-proxy (duo-sensors service)\nSUBSYSTEM==\"misc\", KERNEL==\"fastrpc-*\", ENV{IIO_SENSOR_PROXY_TYPE}=\"'\"\$SSC\"'\", ENV{ACCEL_MOUNT_MATRIX}=\"-1, 0, 0; 0, -1, 0; 0, 0, 1\"\n' > \$R/etc/udev/rules.d/81-duo-ssc.rules
   # ACCEL_MOUNT_MATRIX (2026-11-06): upright read 'bottom-up' (Phosh turned both screens upside down) -> X and Y negated.
   # It must sit on fastrpc-* : iio-sensor-proxy opens the accelerometer through fastrpc-ADSP (its -v log: \"Found SSC
   # accelerometer at .../fastrpc-adsp\"); on fastrpc-sdsp only it fell back to identity. Verified upright = 'normal'.

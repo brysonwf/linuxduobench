@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Jingyuan Liang <jingyliang@chromium.org>
 Date: Tue, 24 Mar 2026 06:39:44 +0000
-Subject: [PATCH 11/52] HID: spi-hid: add panel follower support
+Subject: [PATCH] HID: spi-hid: add panel follower support
 
 Add support to spi-hid to be a panel follower.
 

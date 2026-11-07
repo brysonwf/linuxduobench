@@ -11,7 +11,7 @@ K=artifacts/local/duo; H=root@169.254.66.1; R=/mnt/duoroot
 O="-i $K -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 # py3-cairo/py3-evdev: tap box, calibration, keyboard app, touchpad; gtk4-layer-shell + wlr-randr: keyboard app;
 # iproute2: duo-modem's veth stand-in for ModemManager; gzdoom + freedoom: Doom (Bryson 2026-11-06)
-PKGS="postmarketos-ui-phosh soc-qcom iio-sensor-proxy hexagonrpcd libssc q6voiced py3-cairo py3-evdev gtk4-layer-shell wlr-randr iproute2 gzdoom freedoom labwc pcmanfm-qt lxqt-panel lxqt-themes lxqt-qtplugin breeze-icons gvfs udisks2 qt6-qtwayland layer-shell-qt foot doas py3-vosk-api vosk-model-small-en-us lswt wlrctl lxqt-powermanagement delfin py3-numpy libevent"   # 2nd line: Duo desktop (laptop mode, tools/linux/desktop/duo-desktop)
+PKGS="postmarketos-ui-phosh soc-qcom iio-sensor-proxy hexagonrpcd libssc q6voiced py3-cairo py3-evdev gtk4-layer-shell wlr-randr iproute2 gzdoom freedoom labwc pcmanfm-qt lxqt-panel lxqt-themes lxqt-qtplugin breeze-icons gvfs udisks2 qt6-qtwayland layer-shell-qt foot doas py3-vosk-api vosk-model-small-en-us lswt wlrctl lxqt-powermanagement delfin py3-numpy libevent zam-plugins-ladspa"   # zam: the speaker tuning's limiter (pmos/pipewire)   # 2nd line: Duo desktop (laptop mode, tools/linux/desktop/duo-desktop)
 cat artifacts/local/pmos-keys/build.postmarketos.org.rsa.pub | ssh $O $H "mountpoint -q $R || exit 1
   cat > $R/etc/apk/keys/build.postmarketos.org.rsa.pub
   grep -q postmarketos $R/etc/apk/repositories || sed -i '1i https://mirror.postmarketos.org/postmarketos/v25.06' $R/etc/apk/repositories

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:46 -0500
-Subject: [PATCH 44/52] media: venus: add SM8150 (IRIS1) support
+Subject: [PATCH] media: venus: add SM8150 (IRIS1) support
 
 SM8150's video core is IRIS1 with HFI 4xx, configured like downstream msm_vidc VPU5: four resets (axic, core, axi0,
 axi1) before the clocks in downstream order, the core clock rate set before boot, VCODEC0 + VCODEC1 powered before

@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Mon, 19 Jan 2026 19:07:57 +0200
-Subject: [PATCH 14/52] wifi: ath10k: snoc: support powering on the device via
- pwrseq
+Subject: [PATCH] wifi: ath10k: snoc: support powering on the device via pwrseq
 
 The WCN39xx family of WiFi/BT chips incorporates a simple PMU, spreading
 voltages over internal rails. Implement support for using powersequencer

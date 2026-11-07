@@ -32,6 +32,8 @@ if [ -n "$DR" ]; then
   # UFS power saving off before the installed system writes (see the RAM section below: hibern8 wedges this UFS)
   U=/sys/bus/platform/devices/1d84000.ufshc
   for i in $(seq 1 20); do [ -e $U/auto_hibern8 ] && break; sleep 0.5; done
+  # duo.ufspm=keep: leave the kernel's choice (UFS power-saving tests, docs/research/workbench/storage-ufs.md)
+  grep -q duo.ufspm=keep /proc/cmdline ||
   for kv in auto_hibern8=0 clkgate_enable=0 clkscale_enable=0 rpm_lvl=0 spm_lvl=0; do echo ${kv#*=} > $U/${kv%%=*} 2>/dev/null; done
   # USB gadget (ACM + NCM) + the PC link addresses, as in the RAM workbench; the installed system's sshd serves them
   G=/sys/kernel/config/usb_gadget/duo; mkdir -p $G; ( cd $G
@@ -137,6 +139,7 @@ fi
 (
   U=/sys/bus/platform/devices/1d84000.ufshc
   for i in $(seq 1 20); do [ -e $U/auto_hibern8 ] && break; sleep 0.5; done
+  grep -q duo.ufspm=keep /proc/cmdline ||   # duo.ufspm=keep: leave the kernel's choice (UFS power-saving tests)
   for kv in auto_hibern8=0 clkgate_enable=0 clkscale_enable=0 rpm_lvl=0 spm_lvl=0; do
     echo ${kv#*=} > $U/${kv%%=*} 2>/dev/null
   done

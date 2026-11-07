@@ -3,7 +3,10 @@
 # at ~6 s, before the animation's window, so pmOS plays it itself from the root partition while its services start.
 # duo-bootanim-done (default runlevel, before tinydm) ends it: Phosh's compositor needs the panels (DRM master).
 description="Linux Duo Bench boot animation"
-pidfile=/run/duo-bootanim.pid
+# The player ENDS by design (done flag / 40 s). OpenRC must not supervise it, or rc-status shows duo-bootanim "crashed"
+# on every boot: neither "pidfile=" NOR start-stop-daemon (inside openrc-run it registers the daemon with the service
+# even without pidfile=) - plain setsid. The pid file is only for stop() and duo-bootanim-done.
+anim_pid=/run/duo-bootanim.pid
 
 depend() {
 	need localmount
@@ -17,13 +20,18 @@ start() {
 	[ -e /run/duo-boot-done ] && { einfo "boot already done: no animation"; return 0; }
 	ebegin "Linux Duo Bench boot animation"
 	# hinge angle: the sensors DSP is not up yet -> the art's 90 degree circle; at most 40 s
-	start-stop-daemon --start --background --make-pidfile --pidfile $pidfile --stdout /var/log/duo-bootanim.log \
-		--exec /usr/local/bin/duo-bootanim -- /usr/share/duo/bootanim 90 40
-	eend $?
+	setsid /usr/local/bin/duo-bootanim /usr/share/duo/bootanim 90 40 > /var/log/duo-bootanim.log 2>&1 < /dev/null &
+	echo $! > $anim_pid
+	eend 0
 }
 
 stop() {
 	touch /run/duo-boot-done
-	start-stop-daemon --stop --pidfile $pidfile --retry 4 2>/dev/null
+	P=$(cat $anim_pid 2>/dev/null)
+	if [ -n "$P" ] && kill -0 "$P" 2>/dev/null; then
+		for i in $(seq 1 40); do kill -0 "$P" 2>/dev/null || break; sleep 0.1; done   # end frame, then it exits
+		kill "$P" 2>/dev/null
+	fi
+	rm -f $anim_pid
 	return 0
 }

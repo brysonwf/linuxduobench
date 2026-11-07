@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Amit Pundir <amit.pundir@linaro.org>
 Date: Tue, 7 Apr 2026 08:43:54 +0200
-Subject: [PATCH 23/52] dt-bindings: wireless: ath10k: Add quirk to skip host
- cap QMI requests
+Subject: [PATCH] dt-bindings: wireless: ath10k: Add quirk to skip host cap QMI
+ requests
 
 Some firmware versions do not support the host-capability QMI request.
 Since this request occurs before firmware and board files are loaded,

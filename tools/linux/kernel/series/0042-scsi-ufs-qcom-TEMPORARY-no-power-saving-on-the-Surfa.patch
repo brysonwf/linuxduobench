@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: duo-workbench <duo@localhost>
 Date: Sat, 7 Nov 2026 09:55:45 -0500
-Subject: [PATCH 42/52] scsi: ufs: qcom: TEMPORARY - no power saving on the
- Surface Duo
+Subject: [PATCH] scsi: ufs: qcom: TEMPORARY - no power saving on the Surface
+ Duo
 
 The Surface Duo's UFS link wedges entering hibern8. Until the cause is found, clear clock gating/scaling, power
 collapse, runtime autosuspend and auto-hibern8 on this machine. (Open: kernel-clean.md "UFS".)

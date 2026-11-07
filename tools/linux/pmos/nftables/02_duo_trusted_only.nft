@@ -1,0 +1,13 @@
+#!/usr/sbin/nft -f
+# Surface Duo (2026-11-07): inbound traffic only from trusted interfaces.
+# postmarketOS's firewall (postmarketos-base-nftables) drops cellular input only on "wwan*", and 50_ssh.nft accepts SSH
+# from EVERY interface. On the Duo the modem's interfaces are not called wwan*: duo-qmi* (our ModemManager stand-in)
+# today, rmnet* once mobile data (IPA) works. An allowlist does not depend on those names: anything that is not
+# loopback, the USB link to the PC, or Wi-Fi is dropped here, before 10_dhcp / 50_ssh / 51_* can accept it.
+# (Replies to connections the phone opened itself are accepted earlier by the main ruleset's "ct state established".)
+
+table inet filter {
+	chain input {
+		iifname != "lo" iifname != "usb*" iifname != "wlan*" iifname != "p2p-wlan*" drop comment "Duo: inbound only on lo, USB, Wi-Fi"
+	}
+}

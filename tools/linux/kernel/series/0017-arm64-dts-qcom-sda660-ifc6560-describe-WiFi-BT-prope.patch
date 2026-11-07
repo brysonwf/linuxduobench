@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Date: Mon, 19 Jan 2026 19:08:00 +0200
-Subject: [PATCH 17/52] arm64: dts: qcom: sda660-ifc6560: describe WiFi/BT
- properly
+Subject: [PATCH] arm64: dts: qcom: sda660-ifc6560: describe WiFi/BT properly
 
 The onboard WiFi / BT device, WCN3990, has a simple on-chip PMU, which
 further spreads generated voltage. Describe the PMU in the device tree.
