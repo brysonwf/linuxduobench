@@ -17,14 +17,22 @@ A Surface Duo 1 with an unlockable bootloader, a USB-C data cable, a Linux machi
 `fastboot`/`adb`, an aarch64 cross toolchain, `device-tree-compiler`, `grub-efi-arm64-bin`, `python3`, `git`, and a Linux
 git tree with the `v6.19` tag.
 **Boot prerequisite:** a UEFI that can start EFI programs from an ESP partition. Today that is the WOA-Project UEFI
-("Secure Boot Disabled") with its partition layout; a layout without it is being researched.
+("Secure Boot Disabled") with its partition layout; a layout without it is being researched. Get the image named
+"Surface Duo (1st Gen) UEFI (Secure Boot Disabled) (Fast Boot)" (`uefi_nosb.img` inside) from the WOA-Project's own
+releases (https://github.com/WOA-Project/SurfaceDuo-Releases/releases); it is not redistributed here.
+A TWRP build for the Surface Duo is used as the recovery in steps 2 and 4.
 
 ## 1. Build the kernel
 **Do:** `tools/linux/kernel/build.sh <this repo>` (applies `kernel/series` to v6.19, `make defconfig duo.config`).
+The Linux tree is expected at `/root/linux` (set `LINUX_GIT=<path>` otherwise); a worktree is made next to it.
 **Check:** ends with `KERNEL_BUILD_DONE`; `vmlinuz.efi` and `sm8150-microsoft-surface-duo.dtb` are in the build dir.
 
 ## 2. Files made from YOUR phone (never download or share these)
-**Do:** copy `image/adsp.*` from your phone's `modem_a` partition and run `python3 tools/linux/mdt2mbn.py <dir> adsp adsp.mbn`.
+**Do:** `fastboot --set-active=a; fastboot boot twrp.img`, then in `adb shell`:
+`mkdir -p /m && mount -o ro /dev/block/by-name/modem_a /m` (TWRP may only have
+`/dev/block/platform/soc/1d84000.ufshc/by-name/modem_a`); on the PC `adb pull /m/image/ modem-image/`, then
+`python3 -I tools/linux/mdt2mbn.py modem-image adsp adsp.mbn`. The partition is only read.
+**Check:** `adsp.mbn` is a few MB. Keep `modem-image/` private (it is Qualcomm/Microsoft firmware).
 Optional (camera): generate the IMX351 register tables from your phone's camera module data
 (`tools/linux/camera/camx-mode-delta.py`); without them only the camera driver is skipped.
 
