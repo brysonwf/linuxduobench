@@ -16,11 +16,21 @@ echo "duo-linux init" > /dev/kmsg
 for m in panel-microsoft-surface-duo spi-hid-duo; do
   [ -f /lib/duo/$m.ko ] && { e=$(insmod /lib/duo/$m.ko 2>&1) && echo "duo-linux: $m loaded" > /dev/kmsg || echo "duo-linux: $m FAILED: $e" > /dev/kmsg; }
 done
-# Booted by ABL through abl-stage1: the kernel tried to start the ADSP (audio) at ~0.5 s, before this initramfs with
-# its firmware existed, and does not retry. Through UEFI it is already running here (nothing to do).
+# ADSP (audio DSP): the kernel tries to start it at ~0.5 s and does not retry. Its firmware is the phone's OWN split
+# firmware on modem_a (image/adsp.mdt + .bNN; DT firmware-name adsp.mdt), which is not reachable that early - so start
+# it here: link modem_a's image/ files (read-only mount; the same links the firmware code below makes) and start it.
+# (Older initramfs builds carried a converted adsp.mbn: then it is already running and nothing happens here.)
 for r in /sys/class/remoteproc/remoteproc*; do
-  [ "$(cat $r/name 2>/dev/null)" = adsp ] && [ "$(cat $r/state 2>/dev/null)" = offline ] && [ -e "/lib/firmware/$(cat $r/firmware)" ] || continue
-  echo start > $r/state 2>/dev/null && echo "duo-linux: adsp started (was offline)" > /dev/kmsg || echo "duo-linux: adsp start FAILED" > /dev/kmsg
+  [ "$(cat $r/name 2>/dev/null)" = adsp ] && [ "$(cat $r/state 2>/dev/null)" = offline ] || continue
+  FW=/lib/firmware/$(cat $r/firmware)
+  if [ ! -e "$FW" ]; then
+    for i in $(seq 1 40); do M=$(for d in /sys/class/block/sd*; do grep -q '^PARTNAME=modem_a$' $d/uevent 2>/dev/null && echo ${d##*/}; done | head -1)
+      [ -n "$M" ] && [ -b /dev/$M ] && break; sleep 0.25; done
+    mkdir -p /mnt/modem "${FW%/*}"
+    mountpoint -q /mnt/modem || mount -o ro /dev/$M /mnt/modem 2>/dev/null
+    for f in /mnt/modem/image/*; do [ -e "${FW%/*}/${f##*/}" ] || ln -s "$f" "${FW%/*}/${f##*/}"; done
+  fi
+  echo start > $r/state 2>/dev/null && echo "duo-linux: adsp started ($(cat $r/firmware))" > /dev/kmsg || echo "duo-linux: adsp start FAILED ($FW)" > /dev/kmsg
 done
 export PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin HOME=/root
 hostname duo; mkdir -p /tmp /run /var/log /var/run; mount -t tmpfs tmpfs /tmp
@@ -354,7 +364,7 @@ fi
   for d in /sys/class/block/sd*; do n=$(sed -n 's/^PARTNAME=//p' $d/uevent); [ -n "$n" ] && ln -sf /dev/${d##*/} "/dev/disk/by-partlabel/$n"; done
   F=/lib/firmware/qcom/sm8150/microsoft; mkdir -p /mnt/modem $F /lib/firmware/ath10k/WCN3990/hw1.0
   P=$(part modem_a)
-  if [ -n "$P" ] && mount -o ro /dev/$P /mnt/modem; then
+  if [ -n "$P" ] && { mountpoint -q /mnt/modem || mount -o ro /dev/$P /mnt/modem; }; then   # (the ADSP start may have mounted it)
     for f in /mnt/modem/image/*; do b=${f##*/}; [ -e "$F/$b" ] || ln -s "$f" "$F/$b"; done
     [ -e /lib/firmware/ath10k/WCN3990/hw1.0/board.bin ] || ln -s /mnt/modem/image/bdwlan.bin /lib/firmware/ath10k/WCN3990/hw1.0/board.bin
     wlog "firmware linked from $P"

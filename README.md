@@ -19,8 +19,8 @@ the phone's own thermal configuration.
   installer (`installer/duo-install.sh`), the boot animation player.
 - `tools/linux/pmos/`, `desktop/`, `camera/`, `sensors/`, `modem/` - postmarketOS services and the userspace glue.
 
-No firmware or vendor data is included: the system uses the files on your own phone's partitions at boot, and the few
-files that must be made on a PC are made from your own phone (see INSTALL.md). Hardware parameters (panel init
+No firmware or vendor data is included: the system uses the files on your own phone's partitions at boot (all DSP
+firmware is read from its modem_a partition; only the optional camera tables are made on a PC, from your own phone). Hardware parameters (panel init
 sequences, charger and thermal limits, sensor channels) were derived from the phone's own configuration; no Microsoft
 files are included.
 

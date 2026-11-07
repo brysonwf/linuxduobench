@@ -14,7 +14,9 @@
 # usage (Git Bash, repo root): sh tools/linux/pmos/duo-pmos-prepare.sh
 # DUO_PMOS_ROOT=/ applies everything to a RUNNING pmOS (live test, no reboot); default = sda11 mounted from the workbench
 K=artifacts/local/duo; H=root@169.254.66.1; R=${DUO_PMOS_ROOT:-/mnt/duoroot}; P=$(dirname "$0")   # files next to this script
-O="-i $K -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
+# ServerAliveInterval: the RAM workbench resets the phone when its USB link receives nothing for 60 s (USB-alive
+# watchdog); a long quiet remote step (chroot apk add) did exactly that on 2026-11-07 - keep-alives keep it fed
+O="-i $K -o ConnectTimeout=5 -o ServerAliveInterval=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
 ssh $O $H "mountpoint -q $R" || { echo "sda11 is not mounted at $R"; exit 1; }
 # ath10k's firmware-5.bin (WCN3990 "IE" container from linux-firmware, redistributable) - ONLY this file: pmOS installs
 # no linux-firmware-ath10k, and that package's generic board-2.bin must stay off the phone (it crashed WCSS). Without
@@ -114,7 +116,9 @@ elif [ -s $L ]; then
     { echo "libcamera overlay: soft IPA md5 MISMATCH"; exit 1; }
   tr -d '\r' < $P/../camera/imx351.yaml | ssh $O $H "cat > $R/usr/share/libcamera/ipa/simple/imx351.yaml" && echo "imx351.yaml tuning installed"
 else echo "no $L: camera keeps the stock libcamera (no IMX351 helper)"; fi
-ssh $O $H "R=$R
+# (sent on stdin, not as the ssh command: the block is ~12 KB and the workbench's dropbear drops a command longer than
+# its MAX_CMD_LEN (9000) - "Connection reset by peer", the rest of the setup silently skipped; 2026-11-07)
+CMD="R=$R
   chmod 755 \$R/etc/init.d/duo-hw \$R/etc/init.d/duo-modem; cp \$R/usr/share/deviceinfo/deviceinfo \$R/usr/share/deviceinfo/device-microsoft-duo
   chroot \$R rc-update add duo-hw default > /dev/null; chroot \$R rc-update add duo-modem default > /dev/null
   chmod 755 \$R/etc/init.d/duo-mtp \$R/usr/local/sbin/duo-mtp.sh; chroot \$R rc-update add duo-mtp default > /dev/null
@@ -218,3 +222,4 @@ ssh $O $H "R=$R
   # pmOS's postmarketos-config-nftables already accepts SSH and everything on usb*.)
   grep -q ttyGS0 \$R/etc/inittab || echo 'ttyGS0::respawn:/sbin/getty -n -l /bin/sh -L 115200 ttyGS0 vt100' >> \$R/etc/inittab
   echo \"default runlevel: \$(ls \$R/etc/runlevels/default | tr '\n' ' ')\""
+printf '%s\n' "$CMD" | ssh $O $H sh

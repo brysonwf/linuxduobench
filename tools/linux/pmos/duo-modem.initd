@@ -30,6 +30,12 @@ start() {
 	echo -n $F > /sys/module/firmware_class/parameters/path
 	eend 0
 
+	# the audio DSP's firmware is on modem_a too (adsp.mdt): the initramfs normally starts it; start it here if it is
+	# still offline (e.g. an initramfs that could not reach modem_a)
+	for r in /sys/class/remoteproc/remoteproc*; do
+		[ "$(cat $r/name 2>/dev/null)" = adsp ] && [ "$(cat $r/state 2>/dev/null)" = offline ] && echo start > $r/state 2>/dev/null
+	done
+
 	ebegin "Duo: modem DSP (recovery off)"
 	for r in /sys/class/remoteproc/remoteproc*; do
 		case "$(cat $r/name 2>/dev/null)" in *4080000*|*mpss*|*modem*)

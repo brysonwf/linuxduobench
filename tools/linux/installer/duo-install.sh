@@ -99,7 +99,8 @@ boot_entry() {   # a GRUB entry that boots the workbench kernel and hands over t
 	has_esp || { say "no ESP: no GRUB entry needed - boot it with: fastboot --set-active=a; fastboot boot <ABL image with duo.root=$LABEL duo.dual=1>"; return 0; }
 	esp_mount; C=$ESPMNT/duo/grub.cfg; [ -f $C ] || die "no /duo/grub.cfg on the ESP (install the boot files first)"
 	grep -q "duo.root=$LABEL" $C && { say "GRUB entry present"; return 0; }
-	L=$(grep -m1 'chainloader /duo/' $C | sed 's/ duo\.[a-z]*=[^ ]*//g; s/ #TESTARGS//')
+	# (no bootanim.gz: the installed system plays the animation from its own partition)
+	L=$(grep -m1 'chainloader /duo/' $C | sed 's/ duo\.[a-z]*=[^ ]*//g; s/ #TESTARGS//; s# initrd=/duo/bootanim.gz##')
 	[ -n "$L" ] || die "no chainloader line to copy in grub.cfg"
 	printf 'menuentry "Linux Duo Bench (installed on the %s partition)" --id ldb {\n  search --no-floppy --file --set=root /duo/vmlinuz.efi\n%s duo.root=%s duo.dual=1\n}\n' "$LABEL" "$L" "$LABEL" >> $C
 	sync; say "GRUB entry added (boot it once: next_entry=<its position>, see duo-boot-pmos.sh)"

@@ -27,17 +27,14 @@ A TWRP build for the Surface Duo is used as the recovery in steps 2 and 4.
 The Linux tree is expected at `/root/linux` (set `LINUX_GIT=<path>` otherwise); a worktree is made next to it.
 **Check:** ends with `KERNEL_BUILD_DONE`; `vmlinuz.efi` and `sm8150-microsoft-surface-duo.dtb` are in the build dir.
 
-## 2. Files made from YOUR phone (never download or share these)
-**Do:** `fastboot --set-active=a; fastboot boot twrp.img`, then in `adb shell`:
-`mkdir -p /m && mount -o ro /dev/block/by-name/modem_a /m` (TWRP may only have
-`/dev/block/platform/soc/1d84000.ufshc/by-name/modem_a`); on the PC `adb pull /m/image/ modem-image/`, then
-`python3 -I tools/linux/mdt2mbn.py modem-image adsp adsp.mbn`. The partition is only read.
-**Check:** `adsp.mbn` is a few MB. Keep `modem-image/` private (it is Qualcomm/Microsoft firmware).
+## 2. Firmware: nothing to do
+All DSP firmware (audio, modem, sensors, compute) and the Wi-Fi board data are read at boot from your phone's own
+`modem_a` partition (mounted read-only); nothing proprietary is copied to the PC or into an image.
 Optional (camera): generate the IMX351 register tables from your phone's camera module data
 (`tools/linux/camera/camx-mode-delta.py`); without them only the camera driver is skipped.
 
 ## 3. Build the workbench image
-**Do:** `tools/linux/make-initramfs.sh <repo> base.cpio.gz adsp.mbn <your-ssh-key>.pub`, then
+**Do:** `tools/linux/make-initramfs.sh <repo> base.cpio.gz "" <your-ssh-key>.pub` (the empty argument = no firmware), then
 `tools/linux/initramfs-update-init.sh <repo> base.cpio.gz initramfs.cpio.gz`.
 **Check:** about 28 `lib/duo/*.ko` inside, and `root/.ssh/authorized_keys` is not empty.
 
