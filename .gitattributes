@@ -1,0 +1,9 @@
+# Scripts, init, configs and DT run under Linux: always LF. The kernel patch series must stay byte-exact for git am.
+*.sh text eol=lf
+*.py text eol=lf
+*.initd text eol=lf
+*.rules text eol=lf
+*.conf text eol=lf
+*.desktop text eol=lf
+tools/linux/initramfs/init text eol=lf
+tools/linux/kernel/series/*.patch -text
