@@ -4,6 +4,8 @@
 # Probe mode (kernel cmdline "duo.probe=1"): after ~25 s, write a diagnostic log to the GPT partition
 # named exactly "metadata" (Android FBE metadata; we blank it before every Android boot anyway — the Duo has no logdump) and reboot, so TWRP can read the log back
 # with: dd if=/dev/block/sda3 bs=4096 count=2048 | strings   (look for DUOLOG1)
+# PATH first: a stage-1 ramdisk (abl-stage1) hands over PATH=/bin, and insmod lives in /sbin
+export PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin
 mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
 mkdir -p /dev/pts /sys/kernel/config /sys/kernel/debug; mount -t devpts devpts /dev/pts
 mount -t configfs none /sys/kernel/config; mount -t debugfs none /sys/kernel/debug
