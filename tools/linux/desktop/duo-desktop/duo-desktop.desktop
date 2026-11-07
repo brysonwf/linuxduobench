@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Duo Desktop
+Comment=Surface Duo laptop mode: landscape desktop + permanent keyboard (labwc + LXQt)
+Exec=/usr/local/bin/duo-desktop-session
+Type=Application

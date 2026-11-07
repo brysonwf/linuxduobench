@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Duo Keyboard
+Comment=Laptop mode: switch to the Duo desktop (landscape desktop + trackpad, permanent keyboard); Exit comes back
+Exec=doas /usr/local/sbin/duo-session desktop
+Icon=input-keyboard
+Categories=Utility;Accessibility;
+X-Purism-FormFactor=Workstation;Mobile;

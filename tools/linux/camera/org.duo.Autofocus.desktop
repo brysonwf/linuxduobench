@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Duo autofocus
+Comment=Contrast autofocus for the rear camera while a camera app runs
+Exec=duo-autofocus.py
+NoDisplay=true
+X-GNOME-AutoRestart=true
+OnlyShowIn=Phosh;GNOME;

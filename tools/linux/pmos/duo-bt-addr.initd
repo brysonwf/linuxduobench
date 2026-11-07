@@ -1,0 +1,14 @@
+#!/sbin/openrc-run
+# Surface Duo (2026-11-07): Bluetooth gets the phone's own address from persist (duo-bt-addr.sh) instead of the DT
+# placeholder. Runs in the background so boot is not held up by the controller's re-initialisation.
+description="Surface Duo Bluetooth address from persist"
+
+depend() {
+	need bluetooth
+}
+
+start() {
+	ebegin "Duo: Bluetooth address"
+	setsid sh /usr/local/sbin/duo-bt-addr.sh > /var/log/duo-bt-addr.log 2>&1 < /dev/null &
+	eend 0
+}

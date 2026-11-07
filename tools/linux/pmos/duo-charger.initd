@@ -1,0 +1,38 @@
+#!/sbin/openrc-run
+# Surface Duo charger for postmarketOS on the spare partition (D5, 2026-11-06) - the RAM workbench /init "CHARGER" block:
+# PM8150B SMB5 via our qcom_smbx module (Casey Connolly's smb5 series, tools/linux/patches/smb5) loaded with
+# disable_hw_jeita=1 (the PMIC's own battery thermistor reads a bogus hot soft limit -> DISABLE_CHARGE; Microsoft runs
+# software JEITA too), and ALWAYS paired with our temperature guard (tools/linux/duo-charger-guard.sh: the two bq27742
+# gauges, input suspended outside 0..45 C, resumed at 2..40 C). Rule: never the charger without the guard - if the
+# guard does not come up, the module is unloaded again (no charging). Off: duo.nocharge=1.
+description="Surface Duo charger (qcom_smbx) + battery temperature guard"
+pidfile=/run/duo-charger-guard.pid
+
+depend() {
+	after duo-hw
+}
+
+start() {
+	grep -q 'duo.nocharge=1' /proc/cmdline && { einfo "duo.nocharge=1: charger off"; return 0; }
+	[ -e /proc/device-tree/soc@0/spmi@c440000/pmic@2/charger@1000 ] || { einfo "no charger node in the DT"; return 0; }
+	M=/lib/duo; [ -d /lib/duo/$(uname -r) ] && M=/lib/duo/$(uname -r)   # per-kernel module set (duo-hw.initd)
+	[ -f $M/qcom_smbx.ko ] && [ -x /usr/local/sbin/duo-charger-guard.sh ] || { eerror "qcom_smbx.ko or the guard missing"; return 1; }
+	ebegin "Duo: charger (qcom_smbx, hardware JEITA off) + temperature guard"
+	# clean kernel (2026-11-07): hardware JEITA off comes from the DT (qcom,sw-jeita-enable); the old param is gone
+	lsmod | grep -q '^qcom_smbx ' || insmod $M/qcom_smbx.ko disable_hw_jeita=1 2>/dev/null ||
+		insmod $M/qcom_smbx.ko || { eend 1 "insmod failed"; return 1; }
+	start-stop-daemon --start --background --make-pidfile --pidfile $pidfile --exec /usr/local/sbin/duo-charger-guard.sh -- 10
+	sleep 2
+	# (busybox pidof has no -x: check the guard's own pid from the pidfile)
+	if ! { [ -s $pidfile ] && kill -0 "$(cat $pidfile)" 2>/dev/null; }; then
+		rmmod qcom_smbx 2>/dev/null; eend 1 "guard did not start: charger unloaded (no charging)"; return 1
+	fi
+	eend 0
+}
+
+stop() {
+	ebegin "Duo: charger off"
+	rmmod qcom_smbx 2>/dev/null          # charger first: never leave it charging without the guard
+	start-stop-daemon --stop --pidfile $pidfile 2>/dev/null
+	eend 0
+}

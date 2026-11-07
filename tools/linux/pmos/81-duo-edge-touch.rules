@@ -1,0 +1,4 @@
+# Surface Duo (2026-11-06): the corrected touchscreens made by duo-edge.py (hinge-band stretch + outer-edge swipe)
+# get the same output + calibration as the iptsd devices they replace (duo-hw's 90-duo-touch.rules matches those).
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Duo edge 045E:0C02", ENV{WL_OUTPUT}="DSI-1", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 -1 1 -1 0 1"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Duo edge 045E:0C01", ENV{WL_OUTPUT}="DSI-2", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 -1 1 -1 0 1"

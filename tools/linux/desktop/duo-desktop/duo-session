@@ -1,0 +1,22 @@
+#!/bin/sh
+# Surface Duo: switch the graphical session (root; the session user runs it through doas, rule 'duo-session.conf').
+#   desktop : labwc + LXQt desktop (laptop mode, keyboard on the left screen)   phone : Phosh
+# tinydm restart LEAVES THE OLD SESSION RUNNING (2026-11-06 lesson), so: set the session, stop tinydm, kill every
+# process of the session user, start tinydm once. Runs detached: the caller (an app in the old session) dies with it.
+case "$1" in
+  desktop) S=/usr/share/wayland-sessions/duo-desktop.desktop ;;
+  phone)   S=/usr/share/wayland-sessions/phosh.desktop ;;
+  *) echo "usage: duo-session desktop|phone"; exit 1 ;;
+esac
+[ -f "$S" ] || { echo "missing $S"; exit 1; }
+if [ "$2" != "--now" ]; then
+  setsid sh "$0" "$1" --now >/tmp/duo-session.log 2>&1 < /dev/null &
+  exit 0
+fi
+echo "$(date) switching to $1"
+tinydm-set-session -f -s "$S"
+rc-service tinydm stop
+sleep 1
+pkill -u user 2>/dev/null; sleep 2; pkill -9 -u user 2>/dev/null; sleep 1
+rc-service tinydm start
+echo "$(date) done"

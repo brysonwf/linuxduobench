@@ -1,0 +1,19 @@
+#!/sbin/openrc-run
+# End the boot animation before the display manager starts (2026-11-07): the player holds DRM master, Phosh's compositor
+# needs it. Marks the boot done (the player shows the lamp-on end frame for 1.5 s and exits), waits at most 4 s.
+description="End the Linux Duo Bench boot animation before the GUI"
+
+depend() {
+	before tinydm display-manager
+	after duo-hw duo-bootanim
+}
+
+start() {
+	touch /run/duo-boot-done
+	P=$(cat /run/duo-bootanim.pid 2>/dev/null)
+	[ -n "$P" ] || return 0
+	ebegin "Ending the boot animation"
+	for i in $(seq 1 40); do kill -0 "$P" 2>/dev/null || break; sleep 0.1; done
+	kill "$P" 2>/dev/null
+	eend 0
+}

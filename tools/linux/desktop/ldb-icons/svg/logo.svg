@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5380"/><stop offset="1" stop-color="#24324f"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="54" fill="url(#t)"/><circle cx="196" cy="62" r="34" fill="#ffd84d"/><path d="M122 104 L176 76 L190 96 L134 116 Z" fill="#ffd84d" opacity=".75"/>
+    <g fill="#05070c" transform="translate(-52 -28) scale(.25)">
+<path d="M880 425 C958 425 1012 468 1030 524 L1152 500 C1124 566 1078 602 1026 612
+         C1034 664 1076 724 1114 820 C1164 946 1150 1092 1060 1170 C1000 1222 880 1236 790 1222
+         C660 1204 574 1110 564 970 C556 840 636 770 690 664 C726 590 736 425 880 425 Z"/>
+<!-- flipper, held out behind -->
+<path d="M668 730 C600 790 520 900 486 1016 C476 1052 512 1064 536 1036 C590 972 650 900 704 840 Z"/>
+<!-- tail -->
+<path d="M612 1140 L498 1226 C560 1236 640 1226 690 1196 Z"/>
+<!-- feet -->
+<path d="M690 1204 C730 1226 800 1230 880 1246 C912 1252 912 1278 880 1280 L700 1280 C664 1278 660 1220 690 1204 Z"/>
+<path d="M930 1200 C980 1214 1060 1222 1130 1242 C1162 1252 1160 1278 1128 1280 L950 1280 C915 1278 900 1214 930 1200 Z"/>
+<!-- tool belt: pouch on the hip and a wrench hanging behind -->
+<path d="M1118 872 C1150 868 1190 878 1204 892 C1210 930 1200 975 1176 990 C1160 998 1134 992 1124 982 Z"/>
+<path d="M590 950 L536 1090 L512 1082 C494 1092 486 1118 498 1136 L512 1118 L536 1126 L530 1150 C552 1156 576 1136 576 1110 L560 1100 L616 960 Z"/>
+<!-- headlamp: housing on the forehead, angled along the beam -->
+<g transform="translate(1016 448) rotate(18)"><rect x="-52" y="-16" width="104" height="66" rx="16"/><rect x="-36" y="-30" width="72" height="20" rx="6"/></g>
+<path d="M702 520 C790 470 900 452 1000 478 L996 512 C900 490 800 506 712 552 Z"/></g></svg>

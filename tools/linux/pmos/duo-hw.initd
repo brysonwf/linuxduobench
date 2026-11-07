@@ -1,0 +1,131 @@
+#!/sbin/openrc-run
+# Surface Duo hardware glue for postmarketOS on the spare partition (2026-11-05; docs/research/workbench/pmos-boot-plan.md).
+# What the RAM workbench's /init + duo-phosh.sh did for the GUI, as one OpenRC service that runs before tinydm:
+#  - touch: iptsd (static, sda10 /opt/bin) on the DSI-1 digitizer + the libinput calibration/WL_OUTPUT rule (portrait
+#    matrix from Bryson's taps) + ignore the iptsd virtual stylus (it suppressed every touch)
+#  - hide DSI-2 from phoc (otherwise phoc remaps the touchscreen to it; Phosh runs on DSI-1 only for now)
+#  - GPU firmware (a630_sqe, a640_gmu, a640_zap.*) linked from the phone's own vendor_a (read-only loop on super),
+#    never stored on this disk
+# Install: /etc/init.d/duo-hw (chmod 755) + rc-update add duo-hw default.
+description="Surface Duo touch, panel and firmware glue"
+
+depend() {
+	need udev
+	before tinydm
+}
+
+part() { for d in /sys/class/block/sd*; do grep -q "^PARTNAME=$1\$" $d/uevent && echo ${d##*/}; done; }
+
+start() {
+	# live kernel log on disk (2026-11-06): the 2nd pmOS boot wedged SSH with nothing saved past 8 s (pmOS's dmesg
+	# service only snapshots boot). One file per boot, the previous one kept as .1. `cat /dev/kmsg` writes every
+	# record at once (`dmesg -w` block-buffered into the file and the 3rd boot's reset left it empty).
+	[ -f /var/log/duo-kmsg.log ] && mv -f /var/log/duo-kmsg.log /var/log/duo-kmsg.log.1
+	start-stop-daemon --start --background --make-pidfile --pidfile /run/duo-kmsg.pid \
+		--stdout /var/log/duo-kmsg.log --exec /bin/cat -- /dev/kmsg
+
+	# our out-of-tree / not-in-pmOS kernel modules (built with our kernel, copied by duo-pmos-prepare.sh to /lib/duo):
+	# the camera flash LED (PM8150L flash module) - Phosh's torch tile drives it through logind
+	ebegin "Duo: kernel modules from /lib/duo"
+	# power button + volume-down: qcom-pon populates pon@800's pwrkey/resin children (pm8941-pwrkey is built in);
+	# without it the Duo had no power key (2026-11-06)
+	# per-kernel module sets (2026-11-07, the clean kernel): /lib/duo/<uname -r>/ when present, else the flat /lib/duo
+	# (the older kernel's set) - switching kernels never leaves pmOS with modules of the wrong vermagic
+	M=/lib/duo; [ -d /lib/duo/$(uname -r) ] && M=/lib/duo/$(uname -r)
+	ld() { lsmod | grep -q "^$(echo ${1##*/} | tr - _) " || insmod $M/$1.ko $2 2>/dev/null; }
+	ld qcom-pon
+	for m in led-class-flash leds-qcom-flash; do [ -f $M/$m.ko ] && ld $m; done
+	# camera (as the RAM init): media core, then CCI + IMX351 (mode=1 = 1920x1080) + CAMSS - Snapshot said "no camera
+	# found" without these (2026-11-06); Venus video codec after the media core when the DT has it
+	if [ -e /proc/device-tree/soc@0/camss@acb3000 ] && [ -f $M/camera/imx351.ko ]; then
+		for m in mc videodev videobuf2-common videobuf2-v4l2 videobuf2-memops; do ld venus/$m; done
+		for m in v4l2-async v4l2-fwnode v4l2-cci videobuf2-dma-sg camcc-sm8150 i2c-qcom-cci; do ld camera/$m; done
+		[ -f $M/camera/dw9719.ko ] && ld camera/dw9719   # autofocus (DW9800L), needs the AF DTB
+		ld camera/imx351 mode=1; ld camera/qcom-camss
+	fi
+	# sound card (sdm845 machine driver + rt5663 helper, modules as in the RAM init; off: duo.nosound=1) and the DA7280
+	# vibration motor when the DT enables it (D5, 2026-11-06)
+	# The WSA8815 amp must be ATTACHED and runtime-ACTIVE when the card binds: a runtime-suspended wsa881x is regmap
+	# cache-only, its uncached DAPM registers (0x311c RDAC, 0x3103 bandgap) read -EBUSY, DAPM still marks the widgets On
+	# and never writes them -> a silent speaker with the whole path "on" (2026-11-06). power/control=on keeps it awake.
+	if ! grep -q duo.nosound=1 /proc/cmdline; then
+		A=/sys/bus/soundwire/devices/sdw:0:0:0217:2110:00:3
+		for k in $(seq 1 20); do [ "$(cat $A/status 2>/dev/null)" = Attached ] && break; sleep 0.5; done
+		[ -w $A/power/control ] && echo on > $A/power/control
+		ld snd-soc-rt5663; ld snd-soc-sdm845
+	fi
+	[ "$(tr -d '\0' < /proc/device-tree/soc@0/geniqup@8c0000/i2c@884000/da7280@4a/status 2>/dev/null)" = okay ] && ld da7280
+	if [ -e /proc/device-tree/soc@0/video-codec@aa00000 ] && [ -d $M/venus ]; then
+		for m in mc videodev videobuf2-common videobuf2-v4l2 v4l2-mem2mem videobuf2-memops videobuf2-dma-contig venus-core venus-dec venus-enc; do ld venus/$m; done
+	fi
+	eend 0
+
+	ebegin "Duo: GPU firmware from vendor_a"
+	S=$(part super); V=/mnt/vendor-fw; mkdir -p $V /lib/firmware/qcom
+	if [ -n "$S" ] && ! mountpoint -q $V; then
+		L=$(losetup -f) && losetup -r -o $((11369472 * 512)) $L /dev/$S && mount -o ro $L $V
+	fi
+	for f in $V/firmware/a630_sqe.fw $V/firmware/a640_gmu.bin $V/firmware/a640_zap.*; do
+		[ -e "$f" ] && ln -sf "$f" /lib/firmware/qcom/${f##*/}
+	done
+	eend 0
+
+	# TWO-SCREEN mode (D3, 2026-11-06): kernel cmdline duo.dual=1 or the file /etc/duo/dual. Then both digitizers get an
+	# iptsd and a WL_OUTPUT rule, DSI-2 stays connected and phoc.ini has both outputs side by side (DSI-1 left, DSI-2
+	# = camera side right). Single-screen (default): only DSI-1, DSI-2 hidden from phoc.
+	DUAL=0; { grep -q 'duo.dual=1' /proc/cmdline || [ -f /etc/duo/dual ]; } && DUAL=1
+	ebegin "Duo: touch (iptsd; two-screen mode = $DUAL)"
+	mkdir -p /mnt/linux /etc/iptsd.d
+	mountpoint -q /mnt/linux || mount -o ro /dev/$(part linux) /mnt/linux
+	[ -f /etc/iptsd.d/surface-duo-1.conf ] || printf '[Device]\nVendor = 0x045E\nProduct = 0x0C01\n' > /etc/iptsd.d/surface-duo-1.conf
+	# the left screen has its own product ID 0x0C02 since spi-hid-duo left_pid (2026-11-06): same iptsd preset
+	sed 's/^Product = 0x0C01/Product = 0x0C02/' /etc/iptsd.d/surface-duo-1.conf > /etc/iptsd.d/surface-duo-1-left.conf
+	nodes() { for e in /sys/class/input/event*; do grep -q "$1" $e/device/name 2>/dev/null && echo ${e##*/}; done; }
+	R=/run/udev/rules.d/90-duo-touch.rules; mkdir -p /run/udev/rules.d; : > $R; ALL=''; i=0
+	# digitizers in hidraw order = spi-hid creation order: 1st = DSI-2 (camera side), 2nd = DSI-1. Calibrations in
+	# portrait (phoc rotate 0): DSI-1 from Bryson's taps; DSI-2 measured with the tap box
+	# (tools/linux/desktop/duo-tapbox.py, 2026-11-06 17:27): the derived "0 -1 1 1 0 0" had Y mirrored; the right
+	# matrix is the SAME as DSI-1's (both digitizers mounted alike), errors now 4-41 px.
+	# Screen by product ID when the kernel gives the left device its own (0C02 = left = DSI-1, 0C01 = DSI-2); with both
+	# on 0C01 (older kernels) fall back to hidraw order.
+	for h in $(for h in /sys/class/hidraw/hidraw*; do grep -qiE '045E.*0C0[12]' $h/device/uevent && echo ${h##*/}; done); do
+		i=$((i + 1))
+		if grep -qi '045E.*0C02' /sys/class/hidraw/$h/device/uevent; then F=left
+		elif grep -qiE '045E.*0C02' /sys/class/hidraw/hidraw*/device/uevent; then F=right
+		elif [ $i = 1 ]; then F=right; else F=left; fi
+		# full-range matrix on both screens: the 3x3 tap-box fit (2026-11-06 18:20) gave no measurable gain (finger
+		# scatter) and pulled the left screen's bottom edge to 0.987 -> Phosh's swipe-up from the edge stopped working
+		if [ $F = right ]; then [ $DUAL = 1 ] || continue; OUT=DSI-2; CAL="0 -1 1 -1 0 1"
+		else OUT=DSI-1; CAL="0 -1 1 -1 0 1"; fi
+		t0=$(nodes 'IPTSD Virtual Touchscreen'); s0=$(nodes 'IPTSD Virtual Stylus')
+		start-stop-daemon --start --background --make-pidfile --pidfile /run/duo-iptsd-$h.pid \
+			--stdout /var/log/duo-iptsd-$h.log --stderr /var/log/duo-iptsd-$h.log --exec /mnt/linux/opt/bin/iptsd -- /dev/$h
+		for k in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; N=$(nodes 'IPTSD Virtual Touchscreen' | grep -vxF "$t0" | head -1); [ -n "$N" ] && break; done
+		ST=$(nodes 'IPTSD Virtual Stylus' | grep -vxF "$s0" | head -1)
+		echo "KERNEL==\"$N\", ENV{WL_OUTPUT}=\"$OUT\", ENV{LIBINPUT_CALIBRATION_MATRIX}=\"$CAL\"" >> $R
+		[ -n "$ST" ] && echo "KERNEL==\"$ST\", ENV{LIBINPUT_IGNORE_DEVICE}=\"1\"" >> $R
+		ALL="$ALL $N $ST"
+	done
+	udevadm control --reload
+	for e in $ALL; do udevadm trigger --action=change /sys/class/input/$e; done
+	udevadm settle -t 5
+	eend 0
+
+	if [ $DUAL = 1 ]; then
+		ebegin "Duo: both panels for phoc (DSI-2 right of DSI-1)"
+		echo detect > /sys/class/drm/card1-DSI-2/status 2>/dev/null
+		printf '[core]\nxwayland=false\n\n[output:DSI-1]\nscale = 3\nx = 0\ny = 0\n\n[output:DSI-2]\nscale = 3\nx = 450\ny = 0\n' > /etc/phosh/phoc.ini
+	else
+		ebegin "Duo: second panel hidden from phoc"
+		echo off > /sys/class/drm/card1-DSI-2/status 2>/dev/null
+		printf '[core]\nxwayland=false\n\n[output:DSI-1]\nscale = 3\n\n[output:DSI-2]\nenable = false\n' > /etc/phosh/phoc.ini
+	fi
+	eend 0
+}
+
+stop() {
+	for p in /run/duo-iptsd-*.pid; do [ -f $p ] && start-stop-daemon --stop --pidfile $p 2>/dev/null; done
+	start-stop-daemon --stop --pidfile /run/duo-kmsg.pid 2>/dev/null
+	echo detect > /sys/class/drm/card1-DSI-2/status 2>/dev/null
+	return 0
+}

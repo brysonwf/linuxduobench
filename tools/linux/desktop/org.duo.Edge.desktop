@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Duo edge helper
+Comment=Hinge-edge touch correction + swipe in from the outer edge to move the app to the other screen
+Exec=duo-edge.py
+NoDisplay=true
+X-GNOME-AutoRestart=true
+OnlyShowIn=Phosh;GNOME;

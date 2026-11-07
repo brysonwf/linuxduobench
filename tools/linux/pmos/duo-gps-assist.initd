@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+# Surface Duo: GPS assistance (time + XTRA orbit data) once the modem runs and the network is up (duo-gps-assist.sh).
+# Background job: waits for the network itself, never holds up boot.
+description="Surface Duo GPS assistance (XTRA + time injection)"
+
+depend() {
+	need duo-modem
+	after NetworkManager
+}
+
+start() {
+	ebegin "Duo: GPS assistance (background)"
+	setsid sh /usr/local/sbin/duo-gps-assist.sh > /var/log/duo-gps-assist.log 2>&1 < /dev/null &
+	eend 0
+}

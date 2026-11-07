@@ -1,0 +1,11 @@
+#!/bin/sh
+# Surface Duo desktop session (tinydm runs it from duo-desktop.desktop).
+# - XDG_CURRENT_DESKTOP=LXQt:wlroots: lxqt-panel picks its window-list backend from it (libwmbackend_wlroots; with
+#   "LXQt:labwc" it found none and the taskbar could not list windows)
+# - dbus-run-session: a session bus for gvfs (Trash, drives), udisks and the LXQt pieces (the first try had none)
+# - QT_QPA_PLATFORMTHEME=lxqt + lxqt.conf icon_theme: real icons (the first try drew labels only)
+export XDG_CURRENT_DESKTOP=LXQt:wlroots XDG_SESSION_DESKTOP=duo-desktop DUO_SESSION=desktop
+export QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=lxqt QT_WAYLAND_DISABLE_WINDOWDECORATION=0
+export XCURSOR_THEME=Adwaita XCURSOR_SIZE=32 GTK_THEME=Adwaita:dark
+unset QT_QUICK_CONTROLS_MOBILE
+exec dbus-run-session -- labwc

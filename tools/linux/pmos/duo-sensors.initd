@@ -1,0 +1,74 @@
+#!/sbin/openrc-run
+# Surface Duo sensors for postmarketOS on the spare partition (D4, 2026-11-06) - the RAM workbench /init "Sensors"
+# section as an OpenRC service, so pmOS's iio-sensor-proxy (libssc build) gets accelerometer (auto-rotate), light,
+# proximity and the rest from the SLPI sensor DSP:
+#  - vendor_a (dynamic partition inside super, one extent at sector 11369472), dsp_a and persist mounted READ-ONLY
+#  - SLPI started with recovery off (its firmware is linked from modem_a by duo-modem)
+#  - hexagonrpcd's -R root built in RAM (/run/hexagon-root): the vendor sensor configs (light/proximity condition on an
+#    Android property replaced by an always-true soc_id one - RAM copy only), sns_reg config, a tmpfs COPY of the
+#    persist registry, socinfo (hw_platform "Surface", subtype 16 - this firmware requires it)
+#  - our patched hexagonrpcd from sda10 /opt/bin (tools/linux/build-hexagonrpcd.sh), retried while the FastRPC
+#    sessions probe (EBUSY right after /dev/fastrpc-sdsp appears)
+# Off: duo.sensors=0 on the kernel command line.
+description="Surface Duo sensor DSP (SLPI) + hexagonrpcd"
+pidfile=/run/duo-hexagonrpcd.pid
+
+depend() {
+	need duo-modem
+	before iio-sensor-proxy
+}
+
+part() { for d in /sys/class/block/sd*; do grep -q "^PARTNAME=$1\$" $d/uevent && echo ${d##*/}; done; }
+
+start() {
+	grep -q 'duo.sensors=0' /proc/cmdline && return 0
+	ebegin "Duo: sensor partitions (read-only)"
+	H=/run/hexagon; mkdir -p $H/vendor $H/mnt/vendor/persist
+	if ! mountpoint -q $H/vendor; then
+		S=$(part super); L=$(losetup -f)
+		[ -n "$S" ] && losetup -r -o $((11369472 * 512)) $L /dev/$S && mount -t ext4 -o ro $L $H/vendor
+	fi
+	D=$(part dsp_a); [ -n "$D" ] && [ -d $H/vendor/dsp ] && { mountpoint -q $H/vendor/dsp || mount -o ro /dev/$D $H/vendor/dsp; }
+	Q=$(part persist); [ -n "$Q" ] && { mountpoint -q $H/mnt/vendor/persist || mount -o ro /dev/$Q $H/mnt/vendor/persist; }
+	eend 0
+
+	ebegin "Duo: SLPI sensor DSP"
+	for r in /sys/class/remoteproc/remoteproc*; do
+		[ "$(cat $r/name 2>/dev/null)" = slpi ] || continue
+		echo disabled > $r/recovery 2>/dev/null
+		[ "$(cat $r/state)" = running ] || echo start > $r/state 2>/dev/null
+	done
+	eend 0
+
+	ebegin "Duo: hexagonrpcd root"
+	R=/run/hexagon-root; rm -rf $R; mkdir -p $R/dsp $R/sensors $R/socinfo
+	ln -s $H/vendor/dsp/sdsp $R/dsp/sdsp
+	cp -r $H/vendor/etc/sensors/config $R/sensors/config
+	rm -f $R/sensors/config/surfaceduo_txc_*_a12.json
+	sed -i 's/"ro.build.version.release": *\[ *"11" *\]/"soc_id": [ "339" ]/' $R/sensors/config/surfaceduo_txc_*.json
+	ln -s $H/vendor/etc/sensors/sns_reg_config $R/sensors/sns_reg.conf
+	cp -a $H/mnt/vendor/persist/sensors/registry/registry $R/sensors/registry 2>/dev/null
+	for f in soc_id revision; do cat /sys/devices/soc0/$f > $R/socinfo/$f; done
+	echo Surface > $R/socinfo/hw_platform; echo MP_A > $R/socinfo/platform_subtype
+	echo 16 > $R/socinfo/platform_subtype_id; echo 65536 > $R/socinfo/platform_version
+	eend 0
+
+	ebegin "Duo: hexagonrpcd"
+	for i in $(seq 1 40); do [ -e /dev/fastrpc-sdsp ] && break; sleep 0.5; done
+	HX=/mnt/linux/opt/bin/hexagonrpcd
+	mountpoint -q /mnt/linux || { mkdir -p /mnt/linux; mount -o ro /dev/$(part linux) /mnt/linux; }
+	[ -x $HX ] || HX=$(command -v hexagonrpcd)
+	for i in 1 2 3 4 5 6 7 8 9 10; do
+		start-stop-daemon --start --background --make-pidfile --pidfile $pidfile \
+			--stdout /var/log/duo-hexagonrpcd.log --stderr /var/log/duo-hexagonrpcd.log \
+			--exec $HX -- -f /dev/fastrpc-sdsp -d sdsp -s -R $R
+		sleep 3; pidof ${HX##*/} > /dev/null && break; sleep 2
+	done
+	pidof ${HX##*/} > /dev/null
+	eend $? "hexagonrpcd did not stay up (see /var/log/duo-hexagonrpcd.log)"
+}
+
+stop() {
+	start-stop-daemon --stop --pidfile $pidfile 2>/dev/null
+	return 0
+}

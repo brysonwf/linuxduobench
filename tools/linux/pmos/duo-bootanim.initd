@@ -1,0 +1,29 @@
+#!/sbin/openrc-run
+# Linux Duo Bench boot animation on postmarketOS (2026-11-07; tools/linux/bootanim): the RAM init hands over to pmOS
+# at ~6 s, before the animation's window, so pmOS plays it itself from the root partition while its services start.
+# duo-bootanim-done (default runlevel, before tinydm) ends it: Phosh's compositor needs the panels (DRM master).
+description="Linux Duo Bench boot animation"
+pidfile=/run/duo-bootanim.pid
+
+depend() {
+	need localmount
+}
+
+start() {
+	[ -x /usr/local/bin/duo-bootanim ] && [ -f /usr/share/duo/bootanim/seq.txt ] || { einfo "no boot animation installed"; return 0; }
+	grep -q duo.nosplash=1 /proc/cmdline && return 0
+	# never remove the done flag here (/run is fresh each boot): on 2026-11-07 duo-bootanim-done ran FIRST, this rm undid
+	# it, the player kept the panels for 40 s and tinydm (Phosh) failed. If the GUI is already on its way, don't start.
+	[ -e /run/duo-boot-done ] && { einfo "boot already done: no animation"; return 0; }
+	ebegin "Linux Duo Bench boot animation"
+	# hinge angle: the sensors DSP is not up yet -> the art's 90 degree circle; at most 40 s
+	start-stop-daemon --start --background --make-pidfile --pidfile $pidfile --stdout /var/log/duo-bootanim.log \
+		--exec /usr/local/bin/duo-bootanim -- /usr/share/duo/bootanim 90 40
+	eend $?
+}
+
+stop() {
+	touch /run/duo-boot-done
+	start-stop-daemon --stop --pidfile $pidfile --retry 4 2>/dev/null
+	return 0
+}

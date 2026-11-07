@@ -1,0 +1,28 @@
+#!/sbin/openrc-run
+# Surface Duo watchdog feeder for postmarketOS on the spare partition (2026-11-06; docs/research/workbench/pmos-boot-plan.md).
+# Our initramfs arms the SoC watchdog (qcom-wdt) and a BRIDGE feeder pets it across switch_root. This service, early
+# in boot, tells the bridge to stop (writes "stop" into /dev/.duo-wdt-tick) and takes /dev/watchdog over with the same
+# health checks as the RAM workbench feeder: petting stops - and the watchdog resets the phone to the fastboot menu,
+# where the PC watcher boots the workbench again - when
+#   - a 4 KiB O_DIRECT read from the UFS disk does not return (storage wedged), or
+#   - usb0's rx counter has not moved for 60 s after it moved once (USB / the PC link gone), or
+#   - our own sshd banner has not answered for 60 s after it answered once.
+# Never writes the magic 'V' (closing must not disarm). Off: duo.nowdt=1 on the kernel command line.
+description="Surface Duo hardware watchdog with USB/SSH/UFS health checks"
+command=/usr/local/sbin/duo-wdt-feeder
+command_background=true
+pidfile=/run/duo-watchdog.pid
+output_log=/var/log/duo-watchdog.log
+error_log=/var/log/duo-watchdog.log
+
+depend() {
+	need localmount
+	before sshd tinydm networkmanager
+}
+
+start_pre() {
+	grep -q 'duo.nowdt=1' /proc/cmdline && return 1
+	[ -p /dev/.duo-wdt-tick ] && { echo stop > /dev/.duo-wdt-tick & sleep 1; }   # bridge exits within ~5 s
+	for i in 1 2 3 4 5 6 7 8; do fuser /dev/watchdog > /dev/null 2>&1 || break; sleep 1; done
+	return 0
+}

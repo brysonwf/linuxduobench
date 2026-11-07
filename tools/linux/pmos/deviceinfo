@@ -1,0 +1,18 @@
+# postmarketOS deviceinfo for the Microsoft Surface Duo (1st gen, SM8150 "epsilon") - our own port (2026-11-05).
+# Modelled on device-oneplus-guacamole (the SM8150 OnePlus 7 Pro, which is only a deviceinfo file). Install as
+# /usr/share/deviceinfo/deviceinfo on the pmOS root (sda11). The kernel/DTB/initramfs are OURS and booted by GRUB from
+# the ESP (docs/research/workbench/pmos-boot-plan.md), so nothing is generated or flashed by pmOS: flash_method none.
+deviceinfo_format_version="0"
+deviceinfo_name="Microsoft Surface Duo"
+deviceinfo_manufacturer="Microsoft"
+deviceinfo_codename="microsoft-duo"
+deviceinfo_year="2020"
+deviceinfo_arch="aarch64"
+deviceinfo_chassis="handset"
+deviceinfo_keyboard="false"
+deviceinfo_external_storage="false"
+deviceinfo_screen_width="1350"
+deviceinfo_screen_height="1800"
+deviceinfo_flash_method="none"
+deviceinfo_generate_bootimg="false"
+deviceinfo_dtb="qcom/sm8150-microsoft-surface-duo"

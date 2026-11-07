@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+# Surface Duo: share Downloads + Pictures with the PC over MTP ("Surface Duo" under This PC) from boot
+# (Bryson 2026-11-06: "make it start at boot"). Uses tools/linux/desktop/duo-mtp.sh (gadget 045E:0C2A, MTP first,
+# then the NCM network + ACM serial; the USB link re-enumerates once, ~15 s). Needs /usr/local/sbin/umtprd.
+# stop = duo-mtp.sh off (never kill umtprd alone: it unbinds the whole USB gadget and froze the phone once).
+
+description="Surface Duo MTP share (Downloads, Pictures)"
+
+depend() {
+	need localmount
+	after duo-hw duo-modem
+}
+
+start() {
+	[ -x /usr/local/sbin/umtprd ] || { eerror "no /usr/local/sbin/umtprd (tools/linux/desktop/build-umtprd.sh)"; return 1; }
+	mkdir -p /home/user/Downloads /home/user/Pictures
+	ebegin "Starting the MTP share"
+	setsid sh /usr/local/sbin/duo-mtp.sh > /var/log/duo-mtp.log 2>&1 < /dev/null &
+	eend 0
+}
+
+stop() {
+	ebegin "Stopping the MTP share"
+	sh /usr/local/sbin/duo-mtp.sh off > /var/log/duo-mtp.log 2>&1
+	eend $?
+}

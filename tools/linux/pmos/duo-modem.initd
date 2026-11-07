@@ -1,0 +1,74 @@
+#!/sbin/openrc-run
+# Surface Duo modem DSP + Wi-Fi for postmarketOS on the spare partition (2026-11-05) - the RAM workbench /init "Wi-Fi"
+# section as an OpenRC service (docs/research/33 "Wi-Fi", docs/research/workbench/modem.md):
+#  - firmware LINKS (never copies) from the phone's own modem_a, mounted read-only, into /lib/firmware/duo (searched
+#    first via firmware_class.path): qcom/sm8150/microsoft/* + ath10k board.bin = the Duo's own bdwlan.bin
+#    (no generic board-2.bin may be installed - it overrode the Duo's calibration and crashed WCSS)
+#  - modem (MPSS) started with recovery OFF + a 2-crash limiter (the recovery loop wedged USB/SSH)
+#  - operating mode LOW-POWER right away (going online straight from the boot state trips the RF QLink assertion;
+#    low-power keeps Wi-Fi + GPS working)
+#  - wlan0 MAC from the phone's persist wlan_mac.bin (read-only, never stored)
+# rmtfs (read-only: rmtfs_avoid_writing) and tqftpserv are pmOS's own services (pd-mapper is in our kernel).
+description="Surface Duo modem DSP, Wi-Fi firmware and MAC"
+
+depend() {
+	# no pd-mapper: our kernel has the in-kernel PD mapper (CONFIG_QCOM_PD_MAPPER=y); pmOS's userspace pd-mapper
+	# segfaults next to it and, as a need, kept duo-sensors from starting at boot (2026-11-06)
+	need rmtfs tqftpserv
+	before networkmanager
+}
+
+part() { for d in /sys/class/block/sd*; do grep -q "^PARTNAME=$1\$" $d/uevent && echo ${d##*/}; done; }
+
+start() {
+	ebegin "Duo: modem firmware links from modem_a"
+	F=/lib/firmware/duo; mkdir -p /mnt/modem $F/qcom/sm8150/microsoft $F/ath10k/WCN3990/hw1.0
+	mountpoint -q /mnt/modem || mount -o ro /dev/$(part modem_a) /mnt/modem || { eend 1 "modem_a not mounted"; return 1; }
+	for f in /mnt/modem/image/*; do ln -sf "$f" "$F/qcom/sm8150/microsoft/${f##*/}"; done
+	ln -sf /mnt/modem/image/bdwlan.bin $F/ath10k/WCN3990/hw1.0/board.bin
+	echo -n $F > /sys/module/firmware_class/parameters/path
+	eend 0
+
+	ebegin "Duo: modem DSP (recovery off)"
+	for r in /sys/class/remoteproc/remoteproc*; do
+		case "$(cat $r/name 2>/dev/null)" in *4080000*|*mpss*|*modem*)
+			echo disabled > $r/recovery 2>/dev/null
+			[ "$(cat $r/state)" = running ] || echo start > $r/state 2>/dev/null
+			R=$r ;;
+		esac
+	done
+	eend 0
+
+	# crash limiter + low-power + MAC run in the background so boot is not held up
+	(
+		for i in $(seq 1 120); do
+			[ "$(dmesg | grep -c 'crash detected in modem')" -ge 2 ] && { echo disabled > $R/recovery; break; }
+			sleep 1
+		done
+	) > /dev/null 2>&1 &
+	# ModemManager's qcom-soc plugin drops a QMI modem without a net port, and there is no IPA v4.1 driver yet (no
+	# rmnet_ipa): a veth stand-in tagged by 78-duo-mm-qcom-soc.rules joins the modem object -> GPS (QMI LOC), SMS and
+	# calls through ModemManager / geoclue (2026-11-06). Needs iproute2's ip (busybox ip cannot add links).
+	[ -e /sys/class/net/duo-qmi0 ] || /sbin/ip link add duo-qmi0 type veth peer name duo-qmi1 2>/dev/null
+	/sbin/ip link set duo-qmi0 up 2>/dev/null
+	command -v qmicli > /dev/null && (
+		for i in $(seq 1 30); do
+			timeout 10 qmicli -d qrtr://0 --dms-set-operating-mode=low-power > /dev/null 2>&1 && break
+			sleep 2
+		done
+		# ModemManager only after the modem is in low-power (straight online from the boot state = the QLink crash)
+		rc-service modemmanager start > /dev/null 2>&1
+	) > /dev/null 2>&1 &
+	(
+		Q=$(part persist); mkdir -p /mnt/persist
+		[ -n "$Q" ] && { mountpoint -q /mnt/persist || mount -o ro /dev/$Q /mnt/persist; }
+		M=$(cat /mnt/persist/wlan_mac.bin /mnt/persist/wlan/wlan_mac.bin /mnt/modem/image/wlan_mac.bin 2>/dev/null |
+			sed -n 's/^Intf0MacAddress=\([0-9A-Fa-f]\{12\}\).*/\1/p' | head -1 | sed 's/../&:/g; s/:$//')
+		for i in $(seq 1 90); do [ -e /sys/class/net/wlan0 ] && break; sleep 1; done
+		[ -n "$M" ] && { ip link set wlan0 down; ip link set wlan0 address "$M"; ip link set wlan0 up; }
+		# the saved network did not autoconnect on its own (wlan0 appears after NetworkManager started, then the MAC
+		# change bounces it; boot 5, 2026-11-06) -> ask NetworkManager once wlan0 is settled
+		sleep 8; command -v nmcli > /dev/null && nmcli device connect wlan0
+	) > /dev/null 2>&1 &
+	return 0
+}
