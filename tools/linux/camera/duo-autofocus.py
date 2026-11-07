@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Duo contrast autofocus (2026-11-06) for the IMX351 + DW9800L lens (mainline dw9719 driver, focus_absolute 0..1023).
 
 libcamera's simple pipeline + soft ISP has no AF algorithm, so the lens sat at 0 and every close-up was blurry. A focus
@@ -24,12 +25,12 @@ W, H = 1280, 720
 COARSE, FINE = list(range(0, 1024, 64)) + [1023], 16
 LENS_LAT = 0.2                  # s: frames arriving within this time after a lens move are ignored (replaces SETTLE)
 SETTLE = 2                      # (unused since LENS_LAT) frames to skip after a lens move (lens settle + pipeline latency; 1 scored the previous
-                                # position's frame as the new one -> soft focus, Bryson 2026-11-07 "doesn't focus well")
+                                # position's frame as the new one -> soft focus, reported 2026-11-07: "doesn't focus well")
 FLAT = 1.3                      # a sweep whose best is < 1.3x its worst has no real focus peak
 DEFAULT_POS = 300               # lens position used when no sweep ever found a peak (mid-distance)
 SETTLE_AE, MIN_GAP = 1.5, 2.0   # s: wait for auto-exposure after stream start; minimum time between refocuses
 SWEEP_GAP = 10.0                # s: minimum time between FULL sweeps (the loud 26-move one; it ran every 3 s with a moving
-                                # face, Bryson 2026-11-07 "focus happening too often") - a refocus is normally the local search
+                                # face, reported 2026-11-07: "focus happening too often") - a refocus is normally the local search
 CHANGE_S = 0.7                  # s: a scene change must last this long (and hold steady) before a refocus (phones: ~0.5-1 s)
 LOCAL = 96                      # a refocus first searches +-LOCAL around the current position (quiet, ~7 moves)
 SAMPLES = 2                     # frames averaged per position (dim-room noise; ~4.5 s per scan at 15 fps)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Move the focused window to the other Surface Duo screen (phoc keybinding move-to-monitor-left/right =
 Super+Shift+Left/Right), sent through a short-lived uinput keyboard. Needs /dev/uinput access (group input, rule
 79-duo-uinput.rules).

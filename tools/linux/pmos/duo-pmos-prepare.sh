@@ -1,10 +1,11 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Make the postmarketOS install on the spare partition bootable as a real system (2026-11-05; pmos-boot-plan.md).
 # Runs from the PC against the RAM workbench (sda11 mounted at /mnt/duoroot by duo-phosh.sh disk mode or by hand).
 # Idempotent. Does what pmbootstrap's install step would do for a port, plus our Duo glue:
 #  - deviceinfo (tools/linux/pmos/deviceinfo), duo-hw OpenRC service (touch, panel, GPU firmware), /etc/phosh/phoc.ini
 #  - the tinydm auto-login user: "user", uid 10000, the groups pmbootstrap gives it; NO password is set - instead the
-#    Phosh lock screen is switched off by a gschema override (setting a phone PIN stays Bryson's choice)
+#    Phosh lock screen is switched off by a gschema override (setting a phone PIN stays the owner's choice)
 #  - root SSH key login with the workbench key (the PC watcher reaches it at 169.254.66.1 like the RAM system)
 #  - audio (D5): ALSA UCM for the Duo card (ucm/: speaker + mics, verb HiFi) + a WirePlumber rule hiding the built-in
 #    snd-aloop Loopback card, so PipeWire's defaults are the phone's speaker and microphones
@@ -86,7 +87,7 @@ for f in deviceinfo:usr/share/deviceinfo/deviceinfo duo-hw.initd:etc/init.d/duo-
          ../desktop/duo-dock-watch:usr/local/bin/duo-dock-watch ../desktop/org.duo.DockWatch.desktop:etc/xdg/autostart/org.duo.DockWatch.desktop \
          ../camera/duo-autofocus.py:usr/local/bin/duo-autofocus.py ../camera/org.duo.Autofocus.desktop:etc/xdg/autostart/org.duo.Autofocus.desktop; do
 # duo-edge.py (2026-11-06): hinge-band touch correction + outer-edge swipe moves the app to the other screen (Phosh)
-# (the hinge tabs, duo-screen-tab, were dropped 2026-11-06 - Bryson; the script stays in the repo)
+# (the hinge tabs, duo-screen-tab, were dropped 2026-11-06; the script stays in the repo)
   src=${f%%:*}; dst=${f#*:}
   [ -s $P/$src ] || { echo "missing $P/$src"; exit 1; }
   tr -d '\r' < $P/$src | ssh $O $H "mkdir -p \$(dirname $R/$dst); cat > $R/$dst" && echo "installed /$dst"
@@ -135,7 +136,7 @@ ssh $O $H "R=$R
   # Linux Duo Bench boot animation: plays from the boot runlevel, ended before tinydm (Phosh needs the panels)
   chmod 755 \$R/etc/init.d/duo-bootanim \$R/etc/init.d/duo-bootanim-done
   chroot \$R rc-update add duo-bootanim boot > /dev/null; chroot \$R rc-update add duo-bootanim-done default > /dev/null
-  # no 'An upgrade is available!' page at every login (Bryson 2026-11-06; v25.12 exists, we stay on v25.06 = Alpine 3.22)
+  # no 'An upgrade is available!' page at every login (2026-11-06; v25.12 exists, we stay on v25.06 = Alpine 3.22)
   mkdir -p \$R/home/user/.config/autostart
   printf '[Desktop Entry]\nType=Application\nName=postmarketOS upgrade notification\nHidden=true\n' > \$R/home/user/.config/autostart/org.postmarketos.Upgrade.desktop
   chroot \$R chown -R user:user /home/user/.config
@@ -151,15 +152,15 @@ ssh $O $H "R=$R
   grep -q '^user:' \$R/etc/passwd || chroot \$R adduser -D -u 10000 -s /bin/sh -g 'Duo user' user
   for g in audio input netdev plugdev video wheel feedbackd seat; do chroot \$R addgroup user \$g 2>/dev/null; done
   # EMPTY password (not locked): Phosh still shows its lock screen at session start, and a locked account ('!') could
-  # never unlock it; base-auth has pam_unix nullok, so an empty passcode unlocks (Bryson: \"i don't have a passcode\")
+  # never unlock it; base-auth has pam_unix nullok, so an empty passcode unlocks (request: \"i don't have a passcode\")
   chroot \$R passwd -d user > /dev/null
   echo \"user: \$(chroot \$R id user)\"
   # no lock screen (no password set on purpose)
   # idle-delay 0: the Duo's power button is not an input device yet, so a blanked screen could not be woken (2026-11-05)
-  # orientation-lock OFF (2026-11-06, Bryson: \"i only want orientation locked on the keyboard app, other auto should
+  # orientation-lock OFF (2026-11-06, request: \"i only want orientation locked on the keyboard app, other auto should
   # work\"): duo-edge.py rotates touch with the outputs and makes DSI-2 follow DSI-1; the keyboard's labwc session
   # never rotates. phoc scale-to-fit (2026-11-06 app sweep): Calculator's minimum height is taller than a 600 px
-  # portrait screen (bottom row cut off). Since 2026-11-07 PER APP, not global (Bryson: the camera icons are really
+  # portrait screen (bottom row cut off). Since 2026-11-07 PER APP, not global (request: the camera icons are really
   # tiny / fix the scale so it's not an auto apply): global scale-to-fit shrank Snapshot to ~70 %. See 51-duo-phoc-scale.
   printf '[org.gnome.desktop.screensaver]\nlock-enabled=false\n\n[org.gnome.desktop.session]\nidle-delay=uint32 0\n\n[org.gnome.desktop.a11y.applications]\nscreen-keyboard-enabled=true\n\n[org.gnome.settings-daemon.peripherals.touchscreen]\norientation-lock=false\n\n[sm.puri.phoc]\nscale-to-fit=false\n' > \$R/usr/share/glib-2.0/schemas/99-duo.gschema.override
   # TWO-SCREEN TOUCH (2026-11-06): phoc maps each touchscreen to an output by gsettings
@@ -195,7 +196,7 @@ ssh $O $H "R=$R
   # killed PipeWire left DSP streams open (q6asm EALREADY bursts). WEBKIT_DISABLE_DMABUF_RENDERER=1: 0 faults, no OOM,
   # renders (A/B 2026-11-06, workbench/pmos-boot-plan.md). tinydm sources /etc/profile -> profile.d for the session.
   printf '# Surface Duo: WebKitGTK DMA-BUF renderer runs away with GPU memory on freedreno a640 (pmos-boot-plan.md)\nexport WEBKIT_DISABLE_DMABUF_RENDERER=1\n' > \$R/etc/profile.d/60-duo-webkit.sh
-  # Calculator: its entry takes focus at start -> squeekboard pops up over the keypad (Bryson 2026-11-06). GTK4's simple
+  # Calculator: its entry takes focus at start -> squeekboard pops up over the keypad (2026-11-06). GTK4's simple
   # IM context skips Wayland text-input (no OSK) but still takes hardware/uinput keys; A/B verified (OSK Visible true/false).
   [ -f \$R/usr/share/applications/org.gnome.Calculator.desktop ] && sed 's|^Exec=gnome-calculator|Exec=env GTK_IM_MODULE=gtk-im-context-simple gnome-calculator|' \$R/usr/share/applications/org.gnome.Calculator.desktop > \$R/usr/local/share/applications/org.gnome.Calculator.desktop && echo \"calculator: \$(grep ^Exec= \$R/usr/local/share/applications/org.gnome.Calculator.desktop | head -1)\"
   # root SSH key = the workbench key

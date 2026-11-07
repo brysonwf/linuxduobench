@@ -1,8 +1,9 @@
 #!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo hardware glue for postmarketOS on the spare partition (2026-11-05; docs/research/workbench/pmos-boot-plan.md).
 # What the RAM workbench's /init + duo-phosh.sh did for the GUI, as one OpenRC service that runs before tinydm:
 #  - touch: iptsd (static, sda10 /opt/bin) on the DSI-1 digitizer + the libinput calibration/WL_OUTPUT rule (portrait
-#    matrix from Bryson's taps) + ignore the iptsd virtual stylus (it suppressed every touch)
+#    matrix from hand-measured taps) + ignore the iptsd virtual stylus (it suppressed every touch)
 #  - hide DSI-2 from phoc (otherwise phoc remaps the touchscreen to it; Phosh runs on DSI-1 only for now)
 #  - GPU firmware (a630_sqe, a640_gmu, a640_zap.*) linked from the phone's own vendor_a (read-only loop on super),
 #    never stored on this disk
@@ -83,7 +84,7 @@ start() {
 	nodes() { for e in /sys/class/input/event*; do grep -q "$1" $e/device/name 2>/dev/null && echo ${e##*/}; done; }
 	R=/run/udev/rules.d/90-duo-touch.rules; mkdir -p /run/udev/rules.d; : > $R; ALL=''; i=0
 	# digitizers in hidraw order = spi-hid creation order: 1st = DSI-2 (camera side), 2nd = DSI-1. Calibrations in
-	# portrait (phoc rotate 0): DSI-1 from Bryson's taps; DSI-2 measured with the tap box
+	# portrait (phoc rotate 0): DSI-1 from hand-measured taps; DSI-2 measured with the tap box
 	# (tools/linux/desktop/duo-tapbox.py, 2026-11-06 17:27): the derived "0 -1 1 1 0 0" had Y mirrored; the right
 	# matrix is the SAME as DSI-1's (both digitizers mounted alike), errors now 4-41 px.
 	# Screen by product ID when the kernel gives the left device its own (0C02 = left = DSI-1, 0C01 = DSI-2); with both

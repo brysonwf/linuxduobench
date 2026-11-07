@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo GPS assistance (2026-11-07, docs/research/workbench/modem.md "GPS ASSISTANCE WORKS"): the modem accepts
 # injected time + XTRA orbit data only after engine lock = NONE and the XTRA version check is off. This sets both,
 # injects the UTC time and a fresh XTRA file (re-downloaded when older than 24 h), so any location client (ModemManager /

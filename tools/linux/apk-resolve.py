@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Resolve Alpine packages + all their dependencies from one or more APKINDEX files (no apk-tools needed).
 Prints one "<repo> <name>-<version>.apk" line per package, dependencies included, base minirootfs packages excluded
 when a list of already-installed names is given.

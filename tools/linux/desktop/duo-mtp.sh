@@ -1,12 +1,13 @@
 #!/bin/sh
-# The Duo as an MTP device on the PC, like a phone under "This PC" (2026-11-06, Bryson: "show up ... like a thumb
+# SPDX-License-Identifier: GPL-2.0-only
+# The Duo as an MTP device on the PC, like a phone under "This PC" (2026-11-06, request: "show up ... like a thumb
 # drive", "maybe the downloads folder", "a real surface duo icon ... automatically", "real MS icon").
 # Run ON the phone as root (postmarketOS). Needs /usr/local/sbin/umtprd (tools/linux/desktop/build-umtprd.sh).
 #  - MTP (FunctionFS, umtprd) becomes INTERFACE 0 of our gadget, in front of the NCM network (SSH) + ACM serial
-#  - the gadget takes the Duo's own Android composite identity 045E:0C2A (on Bryson's PC: MI_00 = "Surface Duo"),
+#  - the gadget takes the Duo's own Android composite identity 045E:0C2A (on the author's PC: MI_00 = "Surface Duo"),
 #    so Windows names it Surface Duo and shows its icon from its own device metadata - nothing on the PC to set up
 #  - shares /home/user/Downloads + /home/user/Pictures READ-ONLY (files owned by the session user). MTP cannot ask
-#    for a password, and Bryson wants the PC to need one to WRITE (2026-11-06) -> writes go through a password-
+#    for a password, and the PC should need one to WRITE (2026-11-06) -> writes go through a password-
 #    protected share over the USB network instead
 # The USB link re-enumerates once (a few seconds); the PC's serial COM number may change. usage: duo-mtp.sh [off]
 set -e

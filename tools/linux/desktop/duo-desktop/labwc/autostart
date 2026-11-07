@@ -1,10 +1,10 @@
 # Surface Duo desktop session (labwc runs this with sh at start). See rc.xml.
-# Right screen = the desktop: landscape (270 = upright in laptop posture, Bryson 2026-11-06), scale 2 (900x675 logical).
+# Right screen = the desktop: landscape (270 = upright in laptop posture, 2026-11-06), scale 2 (900x675 logical).
 # Left screen = keyboard only; moved far from the desktop screen so the pointer cannot wander under the keyboard
 # (wlroots clamps the pointer to the nearest output across the gap).
 wlr-randr --output DSI-2 --transform 270 --scale 2 --pos 0,0 --output DSI-1 --scale 3 --pos 4000,4000 >/dev/null 2>&1
 # GTK/libadwaita apps draw their own title bar; pmOS sets button-layout 'appmenu:' (phone: no close button), so the
-# browser could not be closed on the desktop (Bryson 2026-11-06). Normal desktop buttons here. (Stored per user, so
+# browser could not be closed on the desktop (2026-11-06). Normal desktop buttons here. (Stored per user, so
 # Phosh apps show them too - harmless.)
 gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close' >/dev/null 2>&1
 # dark mode for GTK / libadwaita apps (browser, calculator...); Qt apps get theirs from lxqt.conf [Palette]
@@ -12,7 +12,7 @@ gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 
 gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' >/dev/null 2>&1
 /usr/libexec/pipewire-launcher >/dev/null 2>&1 &          # audio (pmOS's launcher; Phosh's session started it)
 # the keyboard FIRST: pcmanfm-qt puts a desktop (icons) on every screen, and it showed on the keyboard screen until
-# the keyboard covered it (Bryson 2026-11-06: "on load the desktop folders show on the keyboard screen")
+# the keyboard covered it (request 2026-11-06: "on load the desktop folders show on the keyboard screen")
 duo-keyboard >/tmp/duo-keyboard.log 2>&1 &
 sleep 2
 pcmanfm-qt --desktop --profile=lxqt >/dev/null 2>&1 &

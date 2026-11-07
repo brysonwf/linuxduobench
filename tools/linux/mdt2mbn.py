@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Merge a Qualcomm split firmware (X.mdt + X.b00..bNN) into one ELF .mbn (what mainline expects).
 usage: python3 -I mdt2mbn.py <dir-with-files> <name e.g. adsp> <out.mbn>
 Each program header i whose data is not inside the .mdt is read from <name>.bNN (NN = i) and

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Duo keyboard app (2026-11-06, LOOP.md G3; Bryson: "make an app for my permanent keyboard on one screen -- that
+# SPDX-License-Identifier: GPL-2.0-only
+"""Duo keyboard app (2026-11-06, LOOP.md G3; request: "make an app for my permanent keyboard on one screen -- that
 keyboard app should change the orientation and function of the other screen", "the keyboard app needs to take over the
 screen instead of pmos gui ... until the user exited it", "maybe the controller is a button on the on screen keyboard",
 "so i can swap between if i am playing a game on the hdmi output").
@@ -24,12 +25,12 @@ OUT = os.environ.get("DUO_KB_OUTPUT", "DSI-1")             # the keyboard screen
 OTHER = os.environ.get("DUO_KB_OTHER", "DSI-2")            # the screen the mode switch acts on
 OTHER_TOUCH = os.environ.get("DUO_KB_OTHER_TOUCH", "045E:0C01")
 DEBUG = bool(os.environ.get("DUO_KB_DEBUG"))                 # print every touch/press + its hit test
-# an empty, dead strip along the top (hinge) edge, ~ one finger wide (Bryson 2026-11-06: "padd the top of the keyboard
+# an empty, dead strip along the top (hinge) edge, ~ one finger wide (request 2026-11-06: "padd the top of the keyboard
 # area by a finger width to reduce accidental touches on the other screen"); fraction of the keyboard height
 TOP_PAD = float(os.environ.get("DUO_KB_TOP_PAD", "0.14"))   # 0.10 -> 0.14: "squeeze the keyboard a bit more from the top"
 KB_WINDOWS = bool(os.environ.get("DUO_KB_WINDOWS"))   # the open-windows row on the keyboard (off by default)
 GAP = float(os.environ.get("DUO_KB_GAP", "3.5"))   # black space around each key, logical px per side (2 too tight,
-                                                   # 5 too much - Bryson 2026-11-06)
+                                                   # 5 too much - 2026-11-06)
 ROT = int(os.environ.get("DUO_KB_ROTATE", "90"))           # 0 = portrait, 90 = laptop posture (hinge at the top)
 
 K = E
@@ -52,7 +53,7 @@ KEYS = [  # (label, keycode, width units); None keycode = spacer
 LETTERS = {getattr(K, "KEY_" + c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}      # drawn bright; other keys dimmer
 SHIFTED = dict(zip("1234567890-=[]\\;',./`", "!@#$%^&*()_+{}|:\"<>?~"))
 MODS = {K.KEY_LEFTSHIFT, K.KEY_RIGHTSHIFT, K.KEY_LEFTCTRL, K.KEY_LEFTMETA, K.KEY_LEFTALT, K.KEY_RIGHTALT}
-# Gamepad v2 (Bryson 2026-11-06: "make a better gamepad with a dpad and a thumbstick"), Xbox-style:
+# Gamepad v2 (request 2026-11-06: "make a better gamepad with a dpad and a thumbstick"), Xbox-style:
 # (kind, code, label, cx, cy, size) - cx as a fraction of the width, cy of the height below the bar, size (a radius /
 # half-width) as a fraction of min(width, height below the bar).
 #   stick : analog thumbstick -> ABS_X / ABS_Y (drag inside the ring; springs back to the centre)
@@ -68,12 +69,12 @@ PAD = [
 ]
 PAD_COLORS = {K.BTN_SOUTH: (0.30, 0.68, 0.30), K.BTN_EAST: (0.82, 0.26, 0.24),     # A green, B red,
               K.BTN_WEST: (0.22, 0.48, 0.86), K.BTN_NORTH: (0.90, 0.72, 0.15)}     # X blue, Y yellow
-# Bryson 2026-11-06: right click top LEFT (a mouse symbol, right button orange), a gamepad/keyboard SYMBOL in the
+# 2026-11-06: right click top LEFT (a mouse symbol, right button orange), a gamepad/keyboard SYMBOL in the
 # centre (one switch), Phone/Exit on the right
 BAR = [("", "lclick"), ("", "rclick"), ("", "mic"), ("", "enter"), ("", "toggle"), ("Exit", "exit")]
-# enter beside the mic: say it, then send it (Bryson 2026-11-06)
+# enter beside the mic: say it, then send it (2026-11-06)
 # left + right mouse buttons (held while the finger is down: hold left + drag on the trackpad = select / move),
-# mic = voice to text (moved up from the bottom row), mode switch, phone (Bryson 2026-11-06)   # one Keys<->Gamepad switch (Bryson 2026-11-06); Desktop dropped 2026-11-06 (Bryson; its live
+# mic = voice to text (moved up from the bottom row), mode switch, phone (2026-11-06)   # one Keys<->Gamepad switch (2026-11-06); Desktop dropped 2026-11-06 (its live
                                                                     # rotation crashed phosh) -> one-display mode instead
 ACTIVE_FLAG = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "duo-keyboard-active")
 IN_DESKTOP = os.environ.get("DUO_SESSION") == "desktop"   # running inside the labwc desktop session (laptop mode)
@@ -134,8 +135,8 @@ class App(Gtk.ApplicationWindow):
 
     def layout(self, w, h):
         bar0 = h * 0.11; out = []
-        # a row of the open windows under the icons (Bryson 2026-11-06: "add a line of all the open windows"); tap = focus
-        # window row: OFF (Bryson 2026-11-06: "we don't want the windows listed on the keyboard side" - the taskbar on
+        # a row of the open windows under the icons (request 2026-11-06: "add a line of all the open windows"); tap = focus
+        # window row: OFF (request 2026-11-06: "we don't want the windows listed on the keyboard side" - the taskbar on
         # the desktop screen lists them); DUO_KB_WINDOWS=1 brings it back
         wins = getattr(self, "windows", []) if KB_WINDOWS else []
         wr = h * 0.085 if wins else 0  # the row takes space only when there are windows ("remove the added space above
@@ -148,7 +149,7 @@ class App(Gtk.ApplicationWindow):
         bw = w / len(BAR)
         for i, (lab, act) in enumerate(BAR):
             if act == "toggle": lab = ""          # drawn as a symbol (draw_icon): the mode a tap goes TO
-            if act == "exit": lab = ""            # a phone symbol: back to the Phosh phone GUI (Bryson 2026-11-06)
+            if act == "exit": lab = ""            # a phone symbol: back to the Phosh phone GUI (2026-11-06)
             out.append(("bar", act, lab, i * bw + 3, 3, bw - 6, bar0 - 6))
         if self.mode == "keys":
             rh = (h - bar) / len(KEYS)
@@ -171,7 +172,7 @@ class App(Gtk.ApplicationWindow):
 
     # ---- drawing
     def draw(self, area, cr, W, H):
-        cr.set_source_rgb(0, 0, 0); cr.paint()      # TRUE black: the AMOLED pixels are off (top strip + gaps; Bryson)
+        cr.set_source_rgb(0, 0, 0); cr.paint()      # TRUE black: the AMOLED pixels are off (top strip + gaps)
         cr.save()
         if ROT == 90: cr.translate(W, 0); cr.rotate(math.pi / 2)
         elif ROT == 270: cr.translate(0, H); cr.rotate(-math.pi / 2)
@@ -200,9 +201,9 @@ class App(Gtk.ApplicationWindow):
             if kind == "dpad": self.draw_dpad(cr, x, y, iw); continue
             on = (kind == "key" and (code in self.latched or (code == K.KEY_CAPSLOCK and self.caps))) or \
                  (kind == "bar" and code == "toggle")
-            # OUTLINE keys on a black background (Bryson 2026-11-06: "can we make the keys only outlines so the bg is
+            # OUTLINE keys on a black background (request 2026-11-06: "can we make the keys only outlines so the bg is
             # also black?" - AMOLED: the inside stays off). Filled only while pressed / while the mic is active.
-            # non-letter keys slightly dimmer than a-z (Bryson 2026-11-06: "slightly dim the non-letter keys")
+            # non-letter keys slightly dimmer than a-z (request 2026-11-06: "slightly dim the non-letter keys")
             dim = (kind == "key" and code != "mic" and code not in LETTERS) or kind == "win"   # by key code: down arrow is "v"
             edge = (0.26, 0.27, 0.31) if dim else (0.38, 0.40, 0.46); fill = None
             if on: edge = (0.25, 0.55, 0.95)
@@ -345,7 +346,7 @@ class App(Gtk.ApplicationWindow):
     # ---- input (touch sequences; a mouse/pointer press works too)
     def on_event(self, ctrl, ev):
         # PyGObject (pmOS v25.06) passes None for the event argument of EventControllerLegacy::event - every touch
-        # raised AttributeError and the app never reacted (Bryson 2026-11-06 "touch on the keyboard doesn't work").
+        # raised AttributeError and the app never reacted (reported 2026-11-06: "touch on the keyboard doesn't work").
         # The controller still knows the event it is dispatching.
         if ev is None:
             ev = ctrl.get_current_event()
@@ -385,7 +386,7 @@ class App(Gtk.ApplicationWindow):
         self.area.queue_draw()
 
     # ---- RAW touch in the desktop session: labwc turned taps on the keyboard screen into pointer moves (the pointer
-    # jumped onto the keyboard and the Right click landed there - Bryson 2026-11-06, twice, even with
+    # jumped onto the keyboard and the Right click landed there - seen 2026-11-06, twice, even with
     # mouseEmulation="no"). So the app GRABS the keyboard screen's digitizer (like duo-touchpad does on the other
     # screen): the compositor never sees these touches. Raw -> screen = the panel's calibration (x' = 1 - y,
     # y' = 1 - x, as libinput's CAL "0 -1 1 -1 0 1"); the window covers the whole (portrait, unrotated) output.
@@ -528,7 +529,7 @@ class App(Gtk.ApplicationWindow):
         self.area.queue_draw()
 
     def dpad_arrows(self, hx, hy):
-        """the D-pad ALSO presses the arrow keys (Bryson 2026-11-06: in GZDoom 'left right go up down' although the hat
+        """the D-pad ALSO presses the arrow keys (2026-11-06: in GZDoom 'left right go up down' although the hat
         is right - HAT0X -1/+1 for left/right, verified on the device; Doom binds the arrows to move/turn by default)"""
         old = {(-1, 0): K.KEY_LEFT, (1, 0): K.KEY_RIGHT, (0, -1): K.KEY_UP, (0, 1): K.KEY_DOWN}
         def keys(x, y): return {k for (dx, dy), k in old.items() if (dx and dx == x) or (dy and dy == y)}
@@ -578,13 +579,13 @@ class App(Gtk.ApplicationWindow):
             elif code == "enter":
                 kbd.write(E.EV_KEY, K.KEY_ENTER, 0); kbd.syn()
             elif code == "exit":
-                # "are you sure" first (Bryson 2026-11-06: "i clicked phone by accident ... that might need a are you
+                # "are you sure" first (request 2026-11-06: "i clicked phone by accident ... that might need a are you
                 # sure pannel"); it cancels itself after 6 s
                 self.confirm = True
                 GLib.timeout_add(6000, self.confirm_timeout)
             elif code == "toggle": self.mode = "pad" if self.mode == "keys" else "keys"
 
-    # ---- ONE DISPLAY while the keyboard is on (Bryson 2026-11-06: "disable the screen functionality of the other
+    # ---- ONE DISPLAY while the keyboard is on (request 2026-11-06: "disable the screen functionality of the other
     # screen because it is a perma keyboard"; "the right screen should only be landscape when the keyboard is online").
     # duo-display-mode keyboard = the OTHER screen becomes Phosh's primary display (top bar, home, app grid, apps) in
     # landscape; phone = back to normal (two steps: phosh 0.47 segfaults if its primary changes rotation). The flag file
@@ -606,7 +607,7 @@ class App(Gtk.ApplicationWindow):
         if getattr(self, "quitting", False): return
         self.quitting = True
         if getattr(self, "dict_proc", None): self.dict_proc.terminate()
-        # laptop mode ends = back to the Phosh phone session (Bryson chose session switching) - ONLY on the Phone
+        # laptop mode ends = back to the Phosh phone session (session switching was chosen) - ONLY on the Phone
         # button: a SIGTERM comes from a session switch already in progress, and switching again from here raced it
         # (2026-11-06: 'desktop' restart -> SIGTERM -> 'phone' -> the phone landed in Phosh)
         if IN_DESKTOP and switch:

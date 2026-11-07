@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Duo dictation (Bryson 2026-11-06: "keyboard needs a voice to text button"): OFFLINE speech-to-text with Vosk
+# SPDX-License-Identifier: GPL-2.0-only
+"""Duo dictation (request 2026-11-06: "keyboard needs a voice to text button"): OFFLINE speech-to-text with Vosk
 (Alpine community: py3-vosk-api + vosk-model-small-en-us; nothing leaves the phone). Records the session's default
 microphone through PipeWire (parecord, 16 kHz mono) and prints one line per event on stdout:
   READY            model loaded, listening

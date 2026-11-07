@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 # Add the Surface Duo's Sony IMX351 to a libcamera source tree (tested shape: libcamera 0.5.x; docs/research/workbench/camera.md):
 #  - src/ipa/libipa/camera_sensor_helper.cpp: a helper so the soft ISP's AE converts gain codes correctly. Sony's law is
 #    gain = 1024 / (1024 - code) (our driver's ANALOGUE_GAIN 0..978 = 1x..22x); without a helper libcamera assumed linear.
@@ -85,7 +86,7 @@ if SPAN == "Span":
     patch("src/ipa/simple/soft_simple.cpp", r'\n#include <[^\n]*>\n', '#include <libcamera/base/span.h>\n',
           "#include <libcamera/base/span.h>")
 
-# 4) Soft IPA AE: PROPORTIONAL steps (2026-11-06, Bryson: "the camera is still slow to adjust"). 0.5.1 moves exposure or
+# 4) Soft IPA AE: PROPORTIONAL steps (2026-11-06, request: "the camera is still slow to adjust"). 0.5.1 moves exposure or
 #    gain by a fixed 10 % per update whatever the error: dark -> bright room = ~30 exposure + ~30 gain steps (~66), at the
 #    soft ISP's frame rate several seconds. Now one step = (optimal / measured MSV)^0.7, clamped to x0.5..x2 per update:
 #    exposure first, then gain, when too dark; gain first, then exposure, when too bright. Inside the satisfactory band

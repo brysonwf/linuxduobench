@@ -1,8 +1,9 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Build libssc 0.2.2 (pmOS v25.06's version) + our open_sync hang fix (all sensors) (sensors/libssc-0.2.2-open-sync-hang.py) on the
 # phone and install ONLY the library over the packaged one (backup /var/tmp/libssc-0.2.2-backup.tar.gz; rollback =
 # tar -xzf it -C /). Then the light + proximity sensors can go back into iio-sensor-proxy (81-duo-ssc.rules).
-# Run from the PC (Git Bash), phone on pmOS with SSH. Building fetched outside code: Bryson runs it or OKs it.
+# Run from the PC (Git Bash), phone on pmOS with SSH. It builds fetched outside code: the phone's owner runs it.
 # usage: sh tools/linux/sensors/duo-libssc-build-pmos.sh [phone-ip]
 set -e
 # run from the repo root; artifacts/local = the local-only folder (from a git worktree: the main checkout's)

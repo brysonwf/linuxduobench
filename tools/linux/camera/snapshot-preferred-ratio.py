@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """GNOME Snapshot 48 (aperture/src/utils.rs best_mode): preferred aspect ratio + an exact-ratio rounding fix (2026-11-07).
 
 1. Rounding bug: a size counts as "optimal ratio" when `width == (height as f32 * 16/9) as i32`. In f32, 1080 * 16/9 =

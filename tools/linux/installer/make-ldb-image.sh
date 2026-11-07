@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # make-ldb-image - pack a working Linux Duo Bench install (postmarketOS root) into the image duo-install installs
 # (2026-11-07). Runs on the RAM WORKBENCH with the root partition NOT in use; reads it read-only.
 # usage: make-ldb-image.sh <PARTLABEL, e.g. spare> <out.tar.zst> [--release | --personal]

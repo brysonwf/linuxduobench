@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo watchdog feeder (run by /etc/init.d/duo-watchdog on postmarketOS; same checks as the RAM workbench /init).
 exec 3> /dev/watchdog || { echo "cannot open /dev/watchdog"; exit 1; }
 echo "duo-watchdog: feeding $(cat /sys/class/watchdog/watchdog0/timeout 2>/dev/null)s watchdog" > /dev/kmsg

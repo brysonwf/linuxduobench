@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # Make a full default initramfs from a base one + an overlay cpio (pack-test-modules.sh's test-extra.gz: the new kernel's
 # lib/duo modules, optionally /init) - the overlay's files replace the base's. Used to promote a one-shot-tested kernel:
 # the default boot then needs no overlay initrd. Checks root's SSH key survived (an empty one locks SSH out).

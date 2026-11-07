@@ -43,7 +43,7 @@ MODULE_PARM_DESC(mode, "0 = 4032x2268 (default), 1 = 1920x1080 2x2 binned (~30 f
  */
 /* mode=4: 4032x2784 (Android's wide photo mode, readout Y 356..3139); mode=5: 1920x1080 2x2 binned HIGH SPEED (camx
  * FLL 1152 lines = ~199 fps, slow motion; selectable only by the mode= parameter: same size as mode 1). ALL modes the
- * phone's camx table defines (Bryson 2026-11-07: "build drivers for the whole default table"); since then set_fmt picks
+ * phone's camx table defines (request 2026-11-07: "build drivers for the whole default table"); since then set_fmt picks
  * the mode matching the requested size and enum_frame_size lists every available one. */
 #define IMX351_WIDTH		(mode == 1 || mode == 5 ? 1920 : mode == 2 ? 3712 : mode == 3 ? 2784 : IMX351_FULL_W)
 #define IMX351_HEIGHT		(mode == 1 || mode == 5 ? 1080 : mode >= 2 && mode <= 4 ? 2784 : IMX351_FULL_H)

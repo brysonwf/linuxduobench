@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 # Shape of a transient: 2 ms envelope + zero-crossing rate (a speaker pop = low ZCR thump decaying in tens of ms;
 # speech/typing = high ZCR, syllable rhythm). usage: popshape.py <wav> <start HH:MM:SS.mmm> <at HH:MM:SS.mmm> [secs]
 import array, math, sys

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # Build the Duo memory-boot workbench initramfs: Alpine minirootfs (aarch64) + workbench packages (deps resolved by
 # apk-resolve.py) + our tools (devmem, drmfill) + /init + optional ADSP firmware + an SSH public key for root.
 # Everything runs from RAM; nothing on the phone is touched unless you do it from the shell.

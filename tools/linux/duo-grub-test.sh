@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Run ON the Duo workbench: arm a ONE-SHOT boot of the GRUB "TEST" entry (--id test) with extra kernel arguments, then
 # reset. The arguments are written into that entry's own chainloader line on the ESP (a GRUB variable read from
 # grubenv came through empty, 2026-11-03), and /duo/grubenv gets next_entry=test. GRUB boots it once and clears

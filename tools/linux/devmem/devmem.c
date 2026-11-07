@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /* Minimal devmem for the Duo workbench initramfs (busybox lacks the applet; read() of MMIO via /dev/mem
  * returns EFAULT on arm64, so registers must be mmap'd).
  * usage: devmem <addr> [count]            read count 32-bit words

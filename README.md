@@ -8,8 +8,9 @@ postmarketOS (Phosh on both screens) installed on its own partition.
 ## What works
 Both panels (DSC command mode), touch on both screens, speaker + microphones, Wi-Fi, Bluetooth, camera (IMX351 with
 autofocus, flash LED, GPU image processing), video decode/encode (Venus), sensors (accelerometer, compass, hinge angle,
-light/proximity), charger with a temperature guard, fuel gauges, haptics, USB-C with HDMI out, modem (low-power + online;
-GPS time/almanac injection works, no satellite fix yet), suspend.
+light/proximity), charger with temperature and skin-temperature limits, fuel gauges, the haptic motor, USB-C with HDMI out,
+modem (low-power + online; GPS time/almanac injection works, no satellite fix yet), suspend, temperature limits from
+the phone's own thermal configuration.
 
 ## What is here
 - `tools/linux/kernel/` - mainline **v6.19** + a patch series (upstream series we carry + our commits) and the build
@@ -19,7 +20,21 @@ GPS time/almanac injection works, no satellite fix yet), suspend.
 - `tools/linux/pmos/`, `desktop/`, `camera/`, `sensors/`, `modem/` - postmarketOS services and the userspace glue.
 
 No firmware or vendor data is included: the system uses the files on your own phone's partitions at boot, and the few
-files that must be made on a PC are made from your own phone (see INSTALL.md).
+files that must be made on a PC are made from your own phone (see INSTALL.md). Hardware parameters (panel init
+sequences, charger and thermal limits, sensor channels) were derived from the phone's own configuration; no Microsoft
+files are included.
+
+## Known limitations
+- GPS: time and almanac injection work, but no satellite fix yet. Mobile data: not ported (IPA); calls/SMS untested.
+- Haptics: the motor works (`buzz`), but Phosh does not use it yet (its feedbackd needs rumble support in the driver).
+- Pen: untested.
+- A short thump at boot as the GUI starts (most likely the haptic motor, being investigated).
+- Boots through the WOA-Project UEFI today; a boot path without it is being worked on.
+- Windows on the phone is left alone (do not delete its partitions unless you mean to).
+
+## License
+GPL-2.0 ([LICENSE](LICENSE)) for everything in this repository. The patches in `tools/linux/kernel/series` keep their
+authors' copyright and license headers.
 
 ## Credits
 - Linux and the upstream series in `kernel/series` keep their authors (see each patch): HID-over-SPI (Microsoft / upstream

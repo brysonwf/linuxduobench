@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * drmfill — put a test pattern on every connected DRM connector using a dumb buffer (no fbdev, no libdrm).
  * Workbench tool for the Duo's display bring-up (docs/research/34-display.md): checks whether frames carry

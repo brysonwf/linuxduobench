@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Append a mode DELTA to the imx351 driver's LOCAL register header (2026-11-07: 4:3 + square photo modes).
 The driver streams init + the 16:9 mode table, then a delta. This computes delta = every register whose value in the
 target camx mode table differs from the base 16:9 camx table (first write per register wins, like the tables do),

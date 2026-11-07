@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Duo tap box (2026-11-06): touch-calibration check on one screen, end to end through phoc/Phosh.
 Fullscreen on the given output (e.g. DSI-2); a red target walks through 4 corners + the centre. Tap it: a green dot
 marks where the compositor delivered the touch, the error is logged, the target moves on. Log lines (stdout and
@@ -15,7 +16,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "DSI-2"
 # duo-touch-fit.py); row by row, top-left first
 SPOTS = [(fx, fy) for fy in (0.1, 0.5, 0.9) for fx in (0.12, 0.5, 0.88)]
 NAMES = [r + "-" + c for r in ("top", "mid", "bottom") for c in ("left", "centre", "right")]
-# then EDGE SWIPES (2026-11-06, Bryson: "i want your calibration app to include swipe from edge data"): one swipe in
+# then EDGE SWIPES (2026-11-06, request: "i want your calibration app to include swipe from edge data"): one swipe in
 # from each edge; the app logs where its drag began (window pixels) - the exact start relative to the PHYSICAL edge
 # comes from the libinput recording that duo-touch-calib.sh runs underneath (the app window may not reach the screen
 # edge on the primary screen, where Phosh's bars are)

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Touch calibration for one Duo screen (2026-11-06; run ON the phone as root inside the booted Phosh session).
-Grabs the screen's touchscreen EXCLUSIVELY (Phosh's edge gestures cannot fire - Bryson: "i just activated the swipe so i
+Grabs the screen's touchscreen EXCLUSIVELY (Phosh's edge gestures cannot fire - request: "i just activated the swipe so i
 couldn't use the app") and drives duo-tapbox.py --remote (display only) through a control FIFO:
   1. 9 taps on targets            -> error per target (mm) under the CURRENT calibration matrix
   2. 4 swipes IN from each edge    -> how close to the physical edge a touch can START
-  3. 4 swipes OUT to each edge     -> how far toward the edge a touch is still tracked (Bryson: "calibrate a swipe out")
+  3. 4 swipes OUT to each edge     -> how far toward the edge a touch is still tracked (request: "calibrate a swipe out")
   4. a least-squares raw -> screen affine fit of the taps, as a SUGGESTED libinput matrix (not applied), with the edge
      reach it would give (a fit must keep every edge reachable: 2026-11-06 a fit pulled one to 98.7 % = no swipe-up).
 Raw digitizer values are read with python-evdev (py3-evdev); the grab is always released at the end.
@@ -65,7 +66,7 @@ if "--targets" in sys.argv:
     EDGES = []
 try:
     dev.grab()
-    # a discarded first touch (2026-11-06: a run took 6 stray touches as answers before Bryson had seen the target)
+    # a discarded first touch (2026-11-06: a run took 6 stray touches as answers before the user had seen the target)
     say("msg", "tap anywhere to START")
     if gesture(STEP) is None: say("msg", "no touch - stopped"); raise SystemExit(1)
     time.sleep(0.4)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Duo edge helper for the Phosh session (2026-11-06), one process for both digitizers:
 
 1. HINGE-EDGE CORRECTION. Next to the hinge the digitizer squeezes its last ~7 % of width into the last ~1 %: three
@@ -6,11 +7,11 @@
    hinge could not be hit. Each iptsd virtual touchscreen is grabbed and re-emitted through a uinput touchscreen
    ("Duo edge <ID>", same IDs/ranges; rule 81-duo-edge-touch.rules gives it WL_OUTPUT + the portrait calibration
    0 -1 1 -1 0 1, i.e. x = 1 - v, y = 1 - u) with the hinge band stretched back out (outer edges untouched).
-2. OUTER-EDGE SWIPE = MOVE THE APP TO THE OTHER SCREEN (Bryson: "swipe in from the ouside to move to the other
+2. OUTER-EDGE SWIPE = MOVE THE APP TO THE OTHER SCREEN (request: "swipe in from the ouside to move to the other
    screen"). A contact that starts in the outer edge band and travels >= 35 % of the width toward the hinge within
    1 s, mostly sideways, runs duo-move-window right (left screen DSI-1) or left (right screen DSI-2). Portrait only:
    rotated, the outer edges are Phosh's top/bottom swipe edges.
-3. AUTO-ROTATE (Bryson: "i only want orientation locked on the keyboard app, other auto should work"). Phosh rotates
+3. AUTO-ROTATE (request: "i only want orientation locked on the keyboard app, other auto should work"). Phosh rotates
    its primary screen (DSI-1) from iio-sensor-proxy; this helper polls wlr-randr, gives DSI-2 the same transform,
    places it where it physically is (DSI-1 stays at 0,0: changing the primary's geometry crashed Phosh 0.47 once) and
    rotates every touch from the physical portrait frame into the rotated output, so the fixed udev calibration stays.

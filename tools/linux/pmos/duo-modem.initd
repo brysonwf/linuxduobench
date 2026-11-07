@@ -1,4 +1,5 @@
 #!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo modem DSP + Wi-Fi for postmarketOS on the spare partition (2026-11-05) - the RAM workbench /init "Wi-Fi"
 # section as an OpenRC service (docs/research/33 "Wi-Fi", docs/research/workbench/modem.md):
 #  - firmware LINKS (never copies) from the phone's own modem_a, mounted read-only, into /lib/firmware/duo (searched

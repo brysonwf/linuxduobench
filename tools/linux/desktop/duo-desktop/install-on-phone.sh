@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Install the Duo desktop session ON THE PHONE (root, pmOS on sda11). Files are staged in /tmp/duo-desktop/ by the
 # PC side (duo-pmos-prepare.sh or by hand). Idempotent.
 set -e
@@ -21,8 +22,8 @@ fi
 # LXQt: Breeze icons (real icons), dark theme; the panel on the DESKTOP screen (DSI-2), not under the keyboard
 mkdir -p $H/.config/lxqt
 # ONE [General] section: appending a second one (as before) was ignored, so the dark icons never applied - the panel
-# drew dark Breeze icons on its near-black bar ("the icons are really hard to see", Bryson 2026-11-06)
-# + DARK MODE for every Qt app (Bryson 2026-11-06: "switch to dark mode"): Fusion style with a dark palette
+# drew dark Breeze icons on its near-black bar ("the icons are really hard to see", 2026-11-06)
+# + DARK MODE for every Qt app (request 2026-11-06: "switch to dark mode"): Fusion style with a dark palette
 # icons (2026-11-07): the Linux Duo Bench theme (tools/linux/desktop/ldb-icons; inherits breeze-dark) when installed
 IT=breeze-dark; [ -f /usr/share/icons/linuxduobench/index.theme ] && IT=linuxduobench
 cat > $H/.config/lxqt/lxqt.conf <<EOF

@@ -1,4 +1,5 @@
 #!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo watchdog feeder for postmarketOS on the spare partition (2026-11-06; docs/research/workbench/pmos-boot-plan.md).
 # Our initramfs arms the SoC watchdog (qcom-wdt) and a BRIDGE feeder pets it across switch_root. This service, early
 # in boot, tells the bridge to stop (writes "stop" into /dev/.duo-wdt-tick) and takes /dev/watchdog over with the same

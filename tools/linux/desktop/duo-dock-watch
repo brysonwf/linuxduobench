@@ -1,5 +1,6 @@
 #!/bin/sh
-# Surface Duo: USB-C dock -> keyboard mode (Bryson 2026-11-07: "make sure our usb c dock stuff works great and
+# SPDX-License-Identifier: GPL-2.0-only
+# Surface Duo: USB-C dock -> keyboard mode (request 2026-11-07: "make sure our usb c dock stuff works great and
 # automatically recognizes and switches to the keyboard mode when plugged in").
 # Runs as the session user inside Phosh (autostart org.duo.DockWatch.desktop). Follows the DisplayPort connector the
 # dock drives (card*-DP-*, the USB-C DP alt mode) through udev DRM events and acts on EDGES only:

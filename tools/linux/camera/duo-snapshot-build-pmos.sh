@@ -1,7 +1,8 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Build GNOME Snapshot 48.0.1 with camera/snapshot-preferred-ratio.py NATIVELY on the phone's postmarketOS (in
 # /var/tmp, on disk) and install it behind a wrapper that sets SNAPSHOT_PREFERRED_RATIO=4:3 (2026-11-07: the preview
-# filled only a 16:9 band of the 3:4 screen). Bryson OK'd running outside-code builds ("you can run the build").
+# filled only a 16:9 band of the 3:4 screen). It builds outside code: run it only with the owner's OK.
 # usage (Git Bash, repo root): sh tools/linux/camera/duo-snapshot-build-pmos.sh   [H=root@<phone>]
 # Rollback on the phone: mv /usr/libexec/snapshot.duo-orig /usr/bin/snapshot
 set -e

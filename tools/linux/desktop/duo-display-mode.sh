@@ -1,5 +1,6 @@
 #!/bin/sh
-# Surface Duo display modes for the keyboard app (Bryson 2026-11-06: "when the keyboard is on the main screen should
+# SPDX-License-Identifier: GPL-2.0-only
+# Surface Duo display modes for the keyboard app (request 2026-11-06: "when the keyboard is on the main screen should
 # be the other screen and all the app icons should appear there like normal", "there should only be one display when
 # the keyboard is on", "the one display should force orientation to be locked in landscape").
 #   keyboard : DSI-2 (right) = Phosh's PRIMARY display (top bar, home, app grid, lock screen), rotated to landscape
@@ -10,7 +11,7 @@
 # phosh ignored the primary flag with method 1 (temporary) - so 'phone' MUST run on exit (the keyboard app does).
 # usage (session user, inside the session): duo-display-mode keyboard|phone
 mode=${1:-keyboard}
-T=${DUO_KB_DISPLAY_TRANSFORM:-3}   # 3 = 270; 1 (90) was upside down in laptop posture (Bryson 2026-11-06)
+T=${DUO_KB_DISPLAY_TRANSFORM:-3}   # 3 = 270; 1 (90) was upside down in laptop posture (2026-11-06)
 call() { gdbus call --session --dest org.gnome.Mutter.DisplayConfig --object-path /org/gnome/Mutter/DisplayConfig \
          --method org.gnome.Mutter.DisplayConfig.$1 "$@"; }
 serial=$(gdbus call --session --dest org.gnome.Mutter.DisplayConfig --object-path /org/gnome/Mutter/DisplayConfig \

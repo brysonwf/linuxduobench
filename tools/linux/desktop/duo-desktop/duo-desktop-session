@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo desktop session (tinydm runs it from duo-desktop.desktop).
 # - XDG_CURRENT_DESKTOP=LXQt:wlroots: lxqt-panel picks its window-list backend from it (libwmbackend_wlroots; with
 #   "LXQt:labwc" it found none and the taskbar could not list windows)

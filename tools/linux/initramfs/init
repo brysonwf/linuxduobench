@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo mainline test initramfs: USB-serial shell + audio bring-up helpers.
 # Probe mode (kernel cmdline "duo.probe=1"): after ~25 s, write a diagnostic log to the GPT partition
 # named exactly "metadata" (Android FBE metadata; we blank it before every Android boot anyway — the Duo has no logdump) and reboot, so TWRP can read the log back
@@ -7,7 +8,7 @@ mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
 mkdir -p /dev/pts /sys/kernel/config /sys/kernel/debug; mount -t devpts devpts /dev/pts
 mount -t configfs none /sys/kernel/config; mount -t debugfs none /sys/kernel/debug
 echo "duo-linux init" > /dev/kmsg
-# Our display panel + touch drivers as MODULES (2026-11-06, Bryson: "can we seperate the driver and kernal?"): with
+# Our display panel + touch drivers as MODULES (2026-11-06, request: "can we seperate the driver and kernal?"): with
 # DRM_PANEL_MICROSOFT_SURFACE_DUO=m and SPI_HID_DUO=m a driver change is a new .ko in the initramfs, not a new kernel.
 # Loaded first thing (msm waits for the panel); absent files = built-in kernel, nothing to do.
 for m in panel-microsoft-surface-duo spi-hid-duo; do
@@ -82,7 +83,7 @@ if [ -n "$DR" ]; then
   rlog "could not mount PARTNAME=$DR (/dev/$P) - starting the RAM workbench instead"
 fi
 
-# Auto-recovery (Bryson 2026-11-03: "add auto reboot mechanics in your workbench until you are sure it will work"):
+# Auto-recovery (request 2026-11-03: "add auto reboot mechanics in your workbench until you are sure it will work"):
 # feed the SoC's APSS hardware watchdog (qcom-wdt) from userspace. If the kernel or userspace hangs, feeding stops,
 # the watchdog resets the phone after its timeout (default ~30 s; only if feeding stops — long jobs are fine), and every reset lands on the ABL fastboot menu (the core); the PC-side
 # tools/linux/duo-autoboot.ps1 then RAM-boots the workbench again. Opt out with cmdline "duo.nowdt=1".
@@ -213,7 +214,7 @@ duo_dsifix() {
   echo $n > /run/dsifix.seen; rmdir /run/dsifix.lock
 }
 
-# Boot splash (2026-11-04, Bryson's "fat penguin splash" task; tools/linux/splash): our penguin on both panels for the
+# Boot splash (2026-11-04, the "fat penguin splash" task; tools/linux/splash): our penguin on both panels for the
 # first seconds of boot, upright in laptop posture (drmfill ppm:, DRMFILL_ROT=1). Off: duo.nosplash=1.
 # 2026-11-07: the approved Linux Duo Bench BOOT ANIMATION (tools/linux/bootanim) replaces it when its art initrd is
 # loaded (initrd=/duo/bootanim.gz: usr/share/duo/bootanim/ + usr/local/bin/duo-bootanim): the headlamp penguin on the

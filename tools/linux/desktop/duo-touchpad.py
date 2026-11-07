@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Duo touchpad mode (2026-11-06, Bryson's keyboard-app goal: "the other screen ... is a touchpad with pan and zoom").
+# SPDX-License-Identifier: GPL-2.0-only
+"""Duo touchpad mode (2026-11-06, the keyboard-app goal: "the other screen ... is a touchpad with pan and zoom").
 Turns ONE screen's touchscreen into a laptop touchpad: grabs the iptsd virtual touchscreen exclusively (the compositor
 stops getting its touches) and drives a uinput mouse instead.
   1 finger move  -> pointer move (relative, with gain)        1 finger tap -> left click (tap + hold + move = drag)
@@ -45,7 +46,7 @@ dev.grab()
 # Put the pointer on the DESKTOP screen: it can start on the keyboard screen (DSI-1, parked far away in the layout so
 # the pointer cannot wander under the keyboard). wlroots clamps a pointer move to the nearest point of the WHOLE layout,
 # so one huge up-left move lands on the desktop screen's top-left corner (it sits at 0,0); then go to its middle.
-# Also on a THREE-finger tap (Bryson 2026-11-06: "the mouse is on the wrong side" = the pointer on the keyboard screen).
+# Also on a THREE-finger tap (request 2026-11-06: "the mouse is on the wrong side" = the pointer on the keyboard screen).
 def home():
     for _ in range(4):
         ui.write(E.EV_REL, E.REL_X, -30000); ui.write(E.EV_REL, E.REL_Y, -30000); ui.syn(); time.sleep(0.02)
@@ -94,7 +95,7 @@ def frame():
     dx, dy = (cx - g["last"][0]) / span, (cy - g["last"][1]) / span
     # The digitizer is unreliable within ~4 mm of its edges (positions collapse / jump - calibration 2026-11-06), so
     # (1) no motion while a finger is in the EDGE band (re-anchor, like a laptop pad's bezel) and (2) a jump of more than
-    # JUMP of the pad in one frame is a glitch, not a swipe (Bryson: "the track pad seems to be inconsistant near the edges")
+    # JUMP of the pad in one frame is a glitch, not a swipe (request: "the track pad seems to be inconsistant near the edges")
     near_edge = any(min((p[0] - xr.min) / (xr.max - xr.min or 1), (xr.max - p[0]) / (xr.max - xr.min or 1),
                         (p[1] - yr.min) / (yr.max - yr.min or 1), (yr.max - p[1]) / (yr.max - yr.min or 1)) < EDGE
                     for p in pts)

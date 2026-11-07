@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Collect OUR kernel modules for the postmarketOS install (2026-11-06): the default initramfs's lib/duo (camera, venus +
 # media core, sound card, haptics, charger) plus qcom-pon (power key) from the kernel tree -> artifacts/local/duo-mods,
 # which duo-pmos-prepare.sh copies to /lib/duo on sda11 and duo-hw loads. Rerun after every kernel/initramfs change

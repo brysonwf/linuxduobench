@@ -1,7 +1,8 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Build libcamera 0.7.2 WITH THE GPU SOFT ISP (DebayerEGL, -Dsoftisp-gpu=enabled) + our IMX351 patches
 # (camera/libcamera-imx351.py), and PipeWire's libcamera SPA plugin against it, NATIVELY on the phone's postmarketOS
-# (sda11, on disk in /var/tmp - not RAM). Bryson runs it (building fetched outside code):
+# (sda11, on disk in /var/tmp - not RAM). The phone's owner runs it (it builds fetched outside code):
 #   `! sh tools/linux/camera/duo-libcamera-build-pmos.sh`
 # Why the PipeWire plugin: 0.7 changes the soname (libcamera.so.0.5 -> .0.7); GNOME Snapshot reaches the camera through
 # PipeWire's libspa-libcamera.so, which is linked to 0.5 - without a rebuild it would keep the old CPU-only path.

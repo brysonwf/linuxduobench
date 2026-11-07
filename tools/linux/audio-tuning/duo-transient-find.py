@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 # Transients in a mono s16le 48 kHz WAV (raw read: the header may not be final yet), times on the PC clock.
 import array, math, sys
 path, start = sys.argv[1], sys.argv[2]           # start = "HH:MM:SS.mmm" when ffmpeg began

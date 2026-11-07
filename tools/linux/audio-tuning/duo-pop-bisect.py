@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 # ON the phone: which speaker-path mixer write pops? The phone's mics record (HiFi profile) while each control is
 # switched off and back on, 1.5 s apart, (A) with the sink idle and (B) during a silent stream. Every write gets an
 # uptime stamp; the recording's start latency is fitted by aligning the loud windows with the write times.

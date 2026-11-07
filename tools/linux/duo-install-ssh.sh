@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-only
 # Install workbench boot files on the Duo's ESP over SSH, verify each md5 against the local file, and only then
 # reset (PS_HOLD -> fastboot; tools/linux/duo-autoboot.ps1, if running, boots the workbench again).
 # usage: duo-install-ssh.sh <ssh-key> [--no-reset] <local-file>=<esp-name> ...

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # The Linux Duo Bench icon series (black silhouette + one yellow light on a navy tile; the boot animation's penguin,
 # made by the linuxduobench-art generator, credits in tools/linux/bootanim/CREDITS.md) as an icon THEME:
 # "linuxduobench", inheriting breeze-dark (laptop/LXQt session) then Adwaita + hicolor, so only these names change.

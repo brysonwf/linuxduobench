@@ -1,4 +1,5 @@
 #!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-2.0-only
 # Surface Duo (2026-11-07): Bluetooth gets the phone's own address from persist (duo-bt-addr.sh) instead of the DT
 # placeholder. Runs in the background so boot is not held up by the controller's re-initialisation.
 description="Surface Duo Bluetooth address from persist"

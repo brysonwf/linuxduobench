@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """How loud does a sound come out of the Duo speaker? Plays each file while the phone's own mics record, and prints the
 recorded level during playback vs the room before it (2026-11-07: an objective check instead of asking a listener).
 usage (session user): duo-play-level.py <player: paplay|pw-play> <file> [<player> <file> ...]

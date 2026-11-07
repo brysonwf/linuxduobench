@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Run ON the Duo workbench (init starts it at boot; or by hand after loading qcom_smbx): battery temperature guard for
 # the PM8150B charger. The PMIC's own thermistor reading is bogus on the Duo, and the charger runs with hardware JEITA
 # off (qcom_smbx disable_hw_jeita=1, like Microsoft's sw-jeita), so the limits come from the two bq27742 gauges here:

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Surface Duo DESKTOP session (labwc + LXQt pieces), Bryson 2026-11-06: "i want to see the harddrives, the trash,
+<!-- Surface Duo DESKTOP session (labwc + LXQt pieces), request 2026-11-06: "i want to see the harddrives, the trash,
      normal desktop icons", "a mouse that moves like the old vnc app did", "zoom and pan, windows".
      Installed to /etc/xdg/labwc/ by duo-pmos-prepare.sh. The right screen (DSI-2) is the desktop, landscape; its touch
      is a trackpad (duo-touchpad.py grabs it); the left screen (DSI-1) is the keyboard app. -->
@@ -31,6 +31,6 @@
     <keybind key="W-0"><action name="ToggleMagnify" /></keybind>
   </keyboard>
   <!-- the left screen's digitizer drives the keyboard app on DSI-1 as a TOUCHSCREEN; mouseEmulation off, or each
-       tap on the keyboard moved the pointer onto the keyboard screen (Bryson: right click clicked there) -->
+       tap on the keyboard moved the pointer onto the keyboard screen (a right click landed there) -->
   <touch deviceName="IPTSD Virtual Touchscreen 045E:0C02" mapToOutput="DSI-1" mouseEmulation="no" />
 </labwc_config>

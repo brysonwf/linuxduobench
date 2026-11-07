@@ -1,4 +1,5 @@
 #!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-2.0-only
 # Linux Duo Bench boot animation on postmarketOS (2026-11-07; tools/linux/bootanim): the RAM init hands over to pmOS
 # at ~6 s, before the animation's window, so pmOS plays it itself from the root partition while its services start.
 # duo-bootanim-done (default runlevel, before tinydm) ends it: Phosh's compositor needs the panels (DRM master).
