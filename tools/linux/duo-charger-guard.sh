@@ -34,6 +34,34 @@ usb_allowance() {   # 500000 / 900000 uA when the gadget is configured and charg
 #   step-chg-ranges (battery voltage): < 3.8 V 5.4 A (no extra limit); 3.8..4.3 V 3.6 A; >= 4.3 V 2.5 A
 # FCC = min(JEITA, step). The USB input limit still caps what is actually drawn (500 mA on a PC port).
 fcc_set=""; fv_set=""
+# THERMAL CHARGING (2026-11-07, Microsoft's thermal-engine VTS_THERMAL_CHARGING on its skin sensor): the hotter of the
+# board's skin thermistors (DT zones skin-therm-thermal / msm-therm-thermal, sm8150-microsoft-surface-duo-thermal.dtsi)
+# steps a level up at 46.5 / 49.5 / 53.5 C and down below 44.5 / 47.5 / 51.5 C; levels 1..3 cap the charge current at
+# Microsoft's thermal-mitigation values 1.85 / 0.74 / 0.185 A (dtbo overlay 31). No skin zones (older DTB) = level 0.
+tlvl=0
+skin_temp() {   # milli-C, the hotter of the two; empty when the DT has no skin zones
+  m=""; for z in /sys/class/thermal/thermal_zone*; do
+    case "$(cat $z/type 2>/dev/null)" in skin-therm-thermal|msm-therm-thermal)
+      t=$(cat $z/temp 2>/dev/null) || continue; { [ -z "$m" ] || [ "$t" -gt "$m" ]; } && m=$t;; esac; done; echo "$m"
+}
+thermal_level() {
+  st=$(skin_temp); [ -n "$st" ] || { tlvl=0; return; }
+  o=$tlvl
+  case $tlvl in
+    0) [ "$st" -ge 46500 ] && tlvl=1 ;;
+    1) if [ "$st" -ge 49500 ]; then tlvl=2; elif [ "$st" -lt 44500 ]; then tlvl=0; fi ;;
+    2) if [ "$st" -ge 53500 ]; then tlvl=3; elif [ "$st" -lt 47500 ]; then tlvl=1; fi ;;
+    3) [ "$st" -lt 51500 ] && tlvl=2 ;;
+  esac
+  [ $tlvl != $o ] && glog "skin ${st} mC: thermal charging level $o -> $tlvl"
+}
+thermal_cap() { case $tlvl in 1) echo 1850000;; 2) echo 740000;; 3) echo 185000;; *) echo "";; esac; }
+default_profile() {   # not the android profile: the driver's DT maximum, capped by the thermal level
+  [ -w $C/constant_charge_current ] || return
+  mx=$(cat $C/constant_charge_current_max 2>/dev/null); [ -n "$mx" ] || return
+  fcc=$mx; c=$(thermal_cap); [ -n "$c" ] && [ "$c" -lt "$fcc" ] && fcc=$c
+  if [ "$fcc" != "$fcc_set" ]; then echo $fcc > $C/constant_charge_current && fcc_set=$fcc && glog "charge current ${fcc} uA (thermal level $tlvl)"; fi
+}
 android_profile() {
   [ "$(cat /etc/duo/charge-profile 2>/dev/null)" = android ] || return
   [ -w $C/constant_charge_current ] || return
@@ -41,6 +69,7 @@ android_profile() {
   vb=0; for g in /sys/class/power_supply/bq27742-*; do v=$(cat $g/voltage_now 2>/dev/null) || continue; [ "$v" -gt "$vb" ] && vb=$v; done
   if [ "$vb" -ge 4300000 ]; then s=2500000; elif [ "$vb" -ge 3800000 ]; then s=3600000; else s=$fcc; fi
   [ "$s" -lt "$fcc" ] && fcc=$s
+  c=$(thermal_cap); [ -n "$c" ] && [ "$c" -lt "$fcc" ] && fcc=$c
   if [ "$fv" != "$fv_set" ]; then echo $fv > $C/constant_charge_voltage && fv_set=$fv && glog "android profile: float ${fv} uV (battery ${lo}..${hi} dC)"; fi
   if [ "$fcc" != "$fcc_set" ]; then echo $fcc > $C/constant_charge_current && fcc_set=$fcc && glog "android profile: charge current ${fcc} uA (battery ${lo}..${hi} dC, ${vb} uV)"; fi
 }
@@ -59,5 +88,8 @@ while sleep $S; do
   elif [ $held = 1 ] && [ "$hi" -le 400 ] && [ "$lo" -ge 20 ]; then
     echo Charging > $C/status; held=0; glog "battery ${lo}..${hi} dC: charging resumed"
   fi
-  [ $held = 0 ] && [ "$hi" != -999 ] && android_profile
+  thermal_level
+  if [ $held = 0 ] && [ "$hi" != -999 ]; then
+    if [ "$(cat /etc/duo/charge-profile 2>/dev/null)" = android ]; then android_profile; else default_profile; fi
+  fi
 done
