@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # OPTIONAL disk encryption (2026-11-07): build the small extra initrd (crypt.gz) that lets our initramfs unlock a
 # LUKS2-encrypted installed system: cryptsetup + unl0kr (on-screen unlock keyboard) + udevd/udevadm (libinput needs
 # them) + their libraries and data, taken from the INSTALLED postmarketOS root itself - the same file list pmOS's own

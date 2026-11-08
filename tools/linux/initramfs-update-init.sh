@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Replace just /init (and rebuild our small static tools: drmfill) inside an existing workbench initramfs (no
 # package/firmware rebuild needed).
 # usage (WSL root): initramfs-update-init.sh <repo> <in.cpio.gz> <out.cpio.gz>

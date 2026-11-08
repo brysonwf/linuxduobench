@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Duo keyboard app (2026-11-06, LOOP.md G3; request: "make an app for my permanent keyboard on one screen -- that
 keyboard app should change the orientation and function of the other screen", "the keyboard app needs to take over the
 screen instead of pmos gui ... until the user exited it", "maybe the controller is a button on the on screen keyboard",

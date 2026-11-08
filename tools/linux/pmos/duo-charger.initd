@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo charger for postmarketOS on the spare partition (D5, 2026-11-06) - the RAM workbench /init "CHARGER" block:
 # PM8150B SMB5 via our qcom_smbx module (Casey Connolly's smb5 series, tools/linux/patches/smb5) loaded with
 # disable_hw_jeita=1 (the PMIC's own battery thermistor reads a bogus hot soft limit -> DISABLE_CHARGE; Microsoft runs

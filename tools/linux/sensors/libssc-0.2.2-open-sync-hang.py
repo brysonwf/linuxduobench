@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Fix libssc 0.2.2's open_sync hang, all five sensors (Surface Duo, postmarketOS v25.06, 2026-11-07).
 
 ssc_sensor_<name>_open_sync() waits on <name>_running_cond until <name>_thread_running is TRUE - but that flag is set

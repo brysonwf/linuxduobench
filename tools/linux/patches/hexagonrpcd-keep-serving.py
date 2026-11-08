@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 r"""hexagonrpcd: keep serving after a request it can't handle, instead of exiting.
 
 invoke_requested_procedure() returns 1 (with an AEE error already in `result`) for an unsupported handle/method or

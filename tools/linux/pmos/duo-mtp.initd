@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo: share Downloads + Pictures with the PC over MTP ("Surface Duo" under This PC) from boot
 # (request 2026-11-06: "make it start at boot"). Uses tools/linux/desktop/duo-mtp.sh (gadget 045E:0C2A, MTP first,
 # then the NCM network + ACM serial; the USB link re-enumerates once, ~15 s). Needs /usr/local/sbin/umtprd.

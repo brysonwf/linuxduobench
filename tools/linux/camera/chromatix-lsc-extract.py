@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Extract Android's lens-shading tables from the phone's own Chromatix tuning (com.qti.tuned.sony_imx351.bin) ->
 JSON for libcamera's soft-ISP LSC (Android parity item 2, 2026-11-07). Vendor-derived output: local only.
 Layout (decoded 2026-11-07, see chromatix-lsc-scan.py): blocks of 4 illuminant groups; each group = a header whose

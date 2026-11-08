@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # duo-install - install / repair Linux Duo Bench on its OWN partition (2026-11-07, request: "i want our linux build to be
 # a build that installs on it's own partition -- can we have an installer that allows fixing the parition?").
 # Runs on the RAM workbench: nothing from the disk is in use there, so partitions can be changed, formatted and checked.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build an Android boot image the Duo's own bootloader (ABL) starts with `fastboot boot` - no UEFI, no ESP
 # (docs/research/workbench/no-windows-layout.md; the 2026-11-05 findings in modem.md "ABL direct boot").
 # ABL's conditions, all handled here:

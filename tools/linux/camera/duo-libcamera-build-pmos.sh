@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build libcamera 0.7.2 WITH THE GPU SOFT ISP (DebayerEGL, -Dsoftisp-gpu=enabled) + our IMX351 patches
 # (camera/libcamera-imx351.py), and PipeWire's libcamera SPA plugin against it, NATIVELY on the phone's postmarketOS
 # (sda11, on disk in /var/tmp - not RAM). The phone's owner runs it (it builds fetched outside code):

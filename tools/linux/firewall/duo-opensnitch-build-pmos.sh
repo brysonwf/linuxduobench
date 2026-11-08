@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build and install OpenSnitch (per-app firewall: approve / deny prompts) on the phone's postmarketOS
 # (docs/research/workbench/firewall.md). Alpine has no package (checked edge/testing aarch64, 2026-11-07), so: the
 # daemon (Go) is built on the phone from the release source; the UI (Python + PyQt6) is installed from its source tree.

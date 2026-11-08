@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Duo tap box (2026-11-06): touch-calibration check on one screen, end to end through phoc/Phosh.
 Fullscreen on the given output (e.g. DSI-2); a red target walks through 4 corners + the centre. Tap it: a green dot
 marks where the compositor delivered the touch, the error is logged, the target moves on. Log lines (stdout and

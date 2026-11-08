@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # duo-sleep [seconds]: suspend the Duo workbench (s2idle) safely; with seconds, the PMIC RTC wakes it (kernel #65+:
 # rtc-pm8xxx = rtc1), else a wakeup source (power key, charger, ...) does. Installed as /usr/local/bin/duo-sleep.
 # Found 2026-11-04 (docs/research/33 "SUSPEND"):

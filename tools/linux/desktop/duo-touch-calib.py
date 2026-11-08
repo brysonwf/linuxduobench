@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Touch calibration for one Duo screen (2026-11-06; run ON the phone as root inside the booted Phosh session).
 Grabs the screen's touchscreen EXCLUSIVELY (Phosh's edge gestures cannot fire - request: "i just activated the swipe so i
 couldn't use the app") and drives duo-tapbox.py --remote (display only) through a control FIFO:

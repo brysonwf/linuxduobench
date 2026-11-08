@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Find colour correction matrices in a Qualcomm CamX tuned-data binary (com.qti.tuned.<sensor>.bin, the phone's own
 proprietary Chromatix tuning - read locally, never commit it or the output). Android parity item 2 (2026-11-07).
 A CCM = 9 consecutive float32 (row-major 3x3) where each row sums to ~1.0 (white stays white) and the diagonal is

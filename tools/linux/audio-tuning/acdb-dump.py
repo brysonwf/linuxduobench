@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Map the structure of a Qualcomm "QCMSNDDB" ACDB file (the audio calibration database Android loads into the ADSP;
 the Duo's own copies live on vendor_a /etc/acdbdata/Surface/). Reverse-engineering aid for the ADSP calibration work
 (docs/research/workbench/adsp-calibration.md) - no vendor data is ever stored in the repo, only what we learn.
@@ -42,9 +42,10 @@ xtag = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "-x" else None
 assert d[:8] == b"QCMSNDDB", "not a QCMSNDDB file"
 if not xtag:
     print("magic QCMSNDDB, then %s" % d[8:16].hex(" "))
-# container header: "AVDB" u32 u32
-assert d[16:20] == b"AVDB"
+# container header: "AVDB" (device files) / "GCDB" (global file) ... + three u32
+ctag = d[16:20].decode()
+assert ctag.isalnum(), "unexpected container tag %r" % d[16:20]
 a, b, c = struct.unpack_from("<III", d, 20)
 if not xtag:
-    print("AVDB %d %d %d (file %d)" % (a, b, c, len(d)))
+    print("%s %d %d %d (file %d)" % (ctag, a, b, c, len(d)))
 walk(d, 32, len(d), 0, xtag)

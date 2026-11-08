@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Android apps on the Duo's postmarketOS with Waydroid (LXC container, no hypervisor; docs/research/35-el2-hyperv.md).
 # Needs binderfs (any default kernel since the clean series). Runs from the PC (Git Bash, repo root), phone on pmOS.
 #   prepare  apk add waydroid; copy the LineageOS images from the linux partition (/waydroid/images on sda10, put there

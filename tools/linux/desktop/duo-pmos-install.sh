@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Turn the Alpine 3.22 install on the spare partition (duo-rootfs-install.sh) into postmarketOS v25.06 (= Alpine 3.22
 # + the pmOS repo) with its Phosh UI and the Qualcomm SoC userspace (2026-11-05, request: "if it will make this outcome
 # better lets go for it" - pmOS ships the session glue: tinydm auto-login, elogind, sounds, auto-rotate, modem).

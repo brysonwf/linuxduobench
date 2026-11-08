@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo: USB-C dock -> keyboard mode (request 2026-11-07: "make sure our usb c dock stuff works great and
 # automatically recognizes and switches to the keyboard mode when plugged in").
 # Runs as the session user inside Phosh (autostart org.duo.DockWatch.desktop). Follows the DisplayPort connector the

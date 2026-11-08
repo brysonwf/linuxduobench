@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo hardware glue for postmarketOS on the spare partition (2026-11-05; docs/research/workbench/pmos-boot-plan.md).
 # What the RAM workbench's /init + duo-phosh.sh did for the GUI, as one OpenRC service that runs before tinydm:
 #  - touch: iptsd (static, sda10 /opt/bin) on the DSI-1 digitizer + the libinput calibration/WL_OUTPUT rule (portrait

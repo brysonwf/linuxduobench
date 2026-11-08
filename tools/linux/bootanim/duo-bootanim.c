@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * duo-bootanim - the Linux Duo Bench boot animation on the Surface Duo's two panels (2026-11-07).
  *

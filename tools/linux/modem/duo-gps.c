@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-2.0-or-later
 // duo-gps: one long-lived QMI LOC client over QRTR (docs/research/workbench/modem.md "GPS").
 // qmicli cannot hold a LOC session: every invocation gets a new client and the session ends with it ("Unknown client
 // 1 for service loc"), so --loc-start + --loc-follow-* never sees a report. This keeps ONE client: register events

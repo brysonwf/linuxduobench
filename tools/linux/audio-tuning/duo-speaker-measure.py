@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Measure the Surface Duo speaker's frequency response with its own microphones (2026-11-07, speaker tuning).
 
 Plays an exponential sine sweep (Farina) through the default sink while recording the default source (DMIC2/DMIC3),

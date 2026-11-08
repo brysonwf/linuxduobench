@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build GNOME Snapshot 48.0.1 with camera/snapshot-preferred-ratio.py NATIVELY on the phone's postmarketOS (in
 # /var/tmp, on disk) and install it behind a wrapper that sets SNAPSHOT_PREFERRED_RATIO=4:3 (2026-11-07: the preview
 # filled only a 16:9 band of the 3:4 screen). It builds outside code: run it only with the owner's OK.

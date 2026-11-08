@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Duo contrast autofocus (2026-11-06) for the IMX351 + DW9800L lens (mainline dw9719 driver, focus_absolute 0..1023).
 
 libcamera's simple pipeline + soft ISP has no AF algorithm, so the lens sat at 0 and every close-up was blurry. A focus

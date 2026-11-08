@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo: switch the graphical session (root; the session user runs it through doas, rule 'duo-session.conf').
 #   desktop : labwc + LXQt desktop (laptop mode, keyboard on the left screen)   phone : Phosh
 # tinydm restart LEAVES THE OLD SESSION RUNNING (2026-11-06 lesson), so: set the session, stop tinydm, kill every

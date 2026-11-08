@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build the boot animation player + its frame set (WSL root).
 # usage: build-bootanim.sh <repo> <art-dir: ".../linux-duo-bench-boot-art"> <out-dir>
 #   <out-dir>/duo-bootanim            static arm64 binary

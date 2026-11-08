@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo mainline test initramfs: USB-serial shell + audio bring-up helpers.
 # Probe mode (kernel cmdline "duo.probe=1"): after ~25 s, write a diagnostic log to the GPT partition
 # named exactly "metadata" (Android FBE metadata; we blank it before every Android boot anyway — the Duo has no logdump) and reboot, so TWRP can read the log back

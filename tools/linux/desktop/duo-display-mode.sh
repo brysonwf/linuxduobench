@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo display modes for the keyboard app (request 2026-11-06: "when the keyboard is on the main screen should
 # be the other screen and all the app icons should appear there like normal", "there should only be one display when
 # the keyboard is on", "the one display should force orientation to be locked in landscape").

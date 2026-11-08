@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # End the boot animation before the display manager starts (2026-11-07): the player holds DRM master, Phosh's compositor
 # needs it. Marks the boot done (the player shows the lamp-on end frame for 1.5 s and exits), waits at most 4 s.
 description="End the Linux Duo Bench boot animation before the GUI"

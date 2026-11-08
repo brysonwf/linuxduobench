@@ -25,16 +25,28 @@ sequences, charger and thermal limits, sensor channels) were derived from the ph
 files are included.
 
 ## Known limitations
-- GPS: time and almanac injection work, but no satellite fix yet. Mobile data: not ported (IPA); calls/SMS untested.
+- GPS: time and almanac injection work, but no satellite fix yet. Mobile data: the IPA data path works; calls, SMS
+  and data with a SIM are untested.
 - Haptics: the motor works (`buzz`), but Phosh does not use it yet (its feedbackd needs rumble support in the driver).
+- Speaker: plays, but without the phone's own DSP tuning yet (being worked on).
 - Pen: untested.
-- A short thump at boot as the GUI starts (most likely the haptic motor, being investigated).
-- Boots through the WOA-Project UEFI today; a boot path without it is being worked on.
 - Windows on the phone is left alone (do not delete its partitions unless you mean to).
 
 ## License
-GPL-2.0 ([LICENSE](LICENSE)) for everything in this repository. The patches in `tools/linux/kernel/series` keep their
-authors' copyright and license headers.
+- Kernel code (the patches in `tools/linux/kernel/series`, the panel and camera drivers): **GPL-2.0-only**, like Linux.
+  Upstream patches keep their authors' copyright and license headers.
+- Everything else we wrote (scripts, services, installer, tools): **GPL-2.0-or-later**, so GPL-3 projects can use it.
+- Each file says which in its `SPDX-License-Identifier` line; [LICENSE](LICENSE) holds the GPL-2.0 text.
+
+## Using this in another project
+Other Surface Duo projects are welcome to take any part of this:
+- **Kernel:** `tools/linux/kernel/series` is a plain `git am` series on top of v6.19 (`duo.config` is the config
+  fragment). Every change is one commit with its own explanation, so single drivers or fixes can be picked out.
+- **Userspace:** the files under `tools/linux/` (pmos/, desktop/, installer/, ...) are plain shell, Python and C with no
+  build system of their own; most are OpenRC services and scripts that work on any distribution with small changes.
+- **No vendor data:** nothing here contains firmware or tuning files. The phone's own firmware is read from its
+  `modem_a` and `vendor_a` partitions at boot, so the same approach works for any distribution.
+- Releases are tagged; each tag lists its changes, so updates can be pulled one release at a time.
 
 ## Credits
 - Linux and the upstream series in `kernel/series` keep their authors (see each patch): HID-over-SPI (Microsoft / upstream

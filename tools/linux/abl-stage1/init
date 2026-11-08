@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Stage-1 ramdisk for booting the workbench straight from ABL (docs/research/33 "ABL direct boot"): ABL refuses
 # ramdisks the size of the workbench initramfs (~52 MB; Droidian's 16.7 MB passes), so this tiny one mounts the phone's
 # own "linux" partition read-only, unpacks the full workbench initramfs from it into a tmpfs and switch_roots into

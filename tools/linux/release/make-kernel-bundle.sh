@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # One installable kernel update: vmlinuz.efi + duo.dtb + initramfs.cpio.gz + the postmarketOS module set of the SAME
 # build, with MD5SUMS and RELEASE. On the phone: `duo-install kernel <bundle.tar>` (modules first, then the ESP with
 # the old set kept as *.prev). The initramfs holds no firmware; it does hold the builder's SSH key (do not publish a

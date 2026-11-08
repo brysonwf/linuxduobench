@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Run ON the Duo (workbench or postmarketOS): boot the installed postmarketOS once (GRUB entry --id pmos, tools/linux/grub/
 # grub.cfg). Arms next_entry=pmos in /duo/grubenv, reads it back from a fresh mount, then PS_HOLD-resets (2026-11-06).
 # The reset after that is the default workbench again. usage: duo-boot-pmos.sh [--no-reset]

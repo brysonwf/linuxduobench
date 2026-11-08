@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo: GPS assistance (time + XTRA orbit data) once the modem runs and the network is up (duo-gps-assist.sh).
 # Background job: waits for the network itself, never holds up boot.
 description="Surface Duo GPS assistance (XTRA + time injection)"

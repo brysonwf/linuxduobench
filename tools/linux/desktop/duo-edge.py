@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Duo edge helper for the Phosh session (2026-11-06), one process for both digitizers:
 
 1. HINGE-EDGE CORRECTION. Next to the hinge the digitizer squeezes its last ~7 % of width into the last ~1 %: three

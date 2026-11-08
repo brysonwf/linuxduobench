@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """PipeWire 1.4.7 libcamera SPA plugin: advertise a FRAME-RATE range in EnumFormat (Surface Duo, 2026-11-07).
 
 Why: the plugin lists only sizes. GNOME Snapshot's camera library (Aperture) runs its resolution choice once per frame

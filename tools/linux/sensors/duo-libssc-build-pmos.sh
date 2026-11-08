@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build libssc 0.2.2 (pmOS v25.06's version) + our open_sync hang fix (all sensors) (sensors/libssc-0.2.2-open-sync-hang.py) on the
 # phone and install ONLY the library over the packaged one (backup /var/tmp/libssc-0.2.2-backup.tar.gz; rollback =
 # tar -xzf it -C /). Then the light + proximity sensors can go back into iio-sensor-proxy (81-duo-ssc.rules).

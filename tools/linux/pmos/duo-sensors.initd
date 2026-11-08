@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo sensors for postmarketOS on the spare partition (D4, 2026-11-06) - the RAM workbench /init "Sensors"
 # section as an OpenRC service, so pmOS's iio-sensor-proxy (libssc build) gets accelerometer (auto-rotate), light,
 # proximity and the rest from the SLPI sensor DSP:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Build an Android boot.img (header v2) that the Duo's ABL can RAM-boot directly (fastboot boot), skipping the SB-off
 UEFI + GRUB path - for A/B tests of the boot path (docs/research/33 "MODEM round 5": EFS/TFTP/HW MBN/regulators/pins all
 match Droidian, whose kernel ABL boots directly). Load addresses / page size / OS version are copied from a reference

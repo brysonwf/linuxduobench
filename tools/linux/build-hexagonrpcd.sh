@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build hexagonrpcd 0.3.2 (linux-msm/hexagonrpc, the version Alpine 3.22 ships) with our keep-serving patch, NATIVELY
 # on the Duo workbench (compiler from the dev overlay: tools/linux/make-dev-overlay.sh). Result goes to sda10
 # /opt/bin/hexagonrpcd, which the initramfs sensors block prefers over /usr/bin/hexagonrpcd.

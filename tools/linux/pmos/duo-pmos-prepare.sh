@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Make the postmarketOS install on the spare partition bootable as a real system (2026-11-05; pmos-boot-plan.md).
 # Runs from the PC against the RAM workbench (sda11 mounted at /mnt/duoroot by duo-phosh.sh disk mode or by hand).
 # Idempotent. Does what pmbootstrap's install step would do for a port, plus our Duo glue:

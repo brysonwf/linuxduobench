@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # (WSL root) Build the ABL stage-1 ramdisk: busybox + musl loader taken from a workbench initramfs, plus abl-stage1/init.
 # usage: [EXTRA="file ..."] build.sh <workbench-initramfs.cpio.gz> <out.cpio.gz>
 # EXTRA files are baked into /abl-extra; stage 1 copies them into the full root (e.g. the modem hardware MBN - on the ABL

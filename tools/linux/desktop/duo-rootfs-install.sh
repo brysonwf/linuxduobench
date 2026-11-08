@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Install a real Alpine 3.22 system with the Phosh phone stack + the basic apps onto the Duo's spare partition
 # (PARTLABEL "spare" = sda11, 14.7 GB ext4, empty before 2026-11-05) - roadmap stage 3, "get this on to a real partition".
 # Runs apk ON THE PHONE over its Wi-Fi (join a network first: Phosh quick settings -> Wi-Fi), so every package's install

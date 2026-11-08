@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build an ESP payload that boots mainline Linux through the WOA-Project UEFI (no Android ABL in the path):
 #   EFI/Boot/bootaa64.efi = standalone GRUB (Ubuntu grub-efi-arm64-bin modules). Its embedded config only
 #   loads /duo/grub.cfg from the ESP, so boot options can be edited as text — even from the running Linux.

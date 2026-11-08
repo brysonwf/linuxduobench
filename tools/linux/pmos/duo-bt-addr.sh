@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo (2026-11-07): give Bluetooth the phone's OWN address instead of the DT placeholder (local-bd-address
 # 02:D0:05:00:00:01). Source: persist bluetooth/.bt_nv.bin = Qualcomm BT NV: [01 = one record][01 = BD_ADDR tag]
 # [06 = length][6 bytes, LSB first]. Applied at runtime with btmgmt (adapter powered off for the change), read at

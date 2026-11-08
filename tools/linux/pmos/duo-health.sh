@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Surface Duo on postmarketOS: is everything we rely on still in place? (2026-11-07) Run as root ON the phone:
 #   duo-health            (installed by duo-pmos-prepare.sh as /usr/local/sbin/duo-health)
 # One line per check, PASS / WARN / FAIL, exit code = number of FAILs. Read-only: it changes nothing.

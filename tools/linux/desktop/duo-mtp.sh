@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # The Duo as an MTP device on the PC, like a phone under "This PC" (2026-11-06, request: "show up ... like a thumb
 # drive", "maybe the downloads folder", "a real surface duo icon ... automatically", "real MS icon").
 # Run ON the phone as root (postmarketOS). Needs /usr/local/sbin/umtprd (tools/linux/desktop/build-umtprd.sh).

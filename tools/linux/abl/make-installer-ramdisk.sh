@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Make the INSTALLER ramdisk: a slim copy of the workbench initramfs that the phone's own bootloader (ABL) accepts as
 # the ramdisk of a `fastboot boot` image (ABL refuses ~52 MB; this is ~15 MB), so a phone without a "linux" partition
 # (stock Android layout) can boot it and run duo-install over USB (docs/research/workbench/no-windows-layout.md).

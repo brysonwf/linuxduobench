@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Install the Duo desktop session ON THE PHONE (root, pmOS on sda11). Files are staged in /tmp/duo-desktop/ by the
 # PC side (duo-pmos-prepare.sh or by hand). Idempotent.
 set -e

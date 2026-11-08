@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
  * buzz — play a force-feedback effect on an evdev device (the Duo's DA7280 haptics, docs/research/33).
  * usage: buzz [/dev/input/eventN] [ms=400] [level 0-32767=24000]

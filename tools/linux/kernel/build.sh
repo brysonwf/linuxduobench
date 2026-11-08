@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build the Surface Duo kernel (2026-11-07, docs/research/workbench/kernel-clean.md): mainline v6.19 + the patch series
 # in tools/linux/kernel/series (git format-patch of branch duo/v6.19-clean-*: the upstream series we carry + our
 # commits), configured with `make defconfig duo.config`. Nothing else touches the tree: no patchers, no file drops.

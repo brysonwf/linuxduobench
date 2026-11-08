@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Duo touchpad mode (2026-11-06, the keyboard-app goal: "the other screen ... is a touchpad with pan and zoom").
 Turns ONE screen's touchscreen into a laptop touchpad: grabs the iptsd virtual touchscreen exclusively (the compositor
 stops getting its touches) and drives a uinput mouse instead.

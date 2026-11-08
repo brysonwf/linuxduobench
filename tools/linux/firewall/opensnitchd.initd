@@ -1,5 +1,5 @@
 #!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # OpenSnitch daemon on the Duo's postmarketOS (docs/research/workbench/firewall.md). The UI (opensnitch-ui, in the
 # user's session) connects to its socket and answers the prompts; without a UI the daemon applies its default action.
 description="OpenSnitch per-application firewall"

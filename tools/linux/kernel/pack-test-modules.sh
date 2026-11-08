@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Pack the modules a kernel build needs on the Duo into a small cpio ("test-extra.gz") with the SAME paths the default
 # initramfs uses (lib/duo/...). Passed as a 2nd initrd (initrd=/duo/test-extra.gz in the one-shot args), the EFI stub
 # appends it after the default initramfs, so these .ko files replace the old ones - a new kernel can be boot-tested

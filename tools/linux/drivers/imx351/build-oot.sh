@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build our IMX351 sensor driver out of tree against the kernel tree (WSL root). The register tables come from a
 # header generated LOCALLY from a Droidian CCI trace (camera/cci-trace-header.py; never committed - vendor data).
 # usage: build-oot.sh <imx351-camx-regs.h> [out-dir=/root/imx351-build] [ktree=/root/linux]
