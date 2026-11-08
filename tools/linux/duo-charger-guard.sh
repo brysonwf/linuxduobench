@@ -63,6 +63,24 @@ default_profile() {   # not the android profile: the driver's DT maximum, capped
   fcc=$mx; c=$(thermal_cap); [ -n "$c" ] && [ "$c" -lt "$fcc" ] && fcc=$c
   if [ "$fcc" != "$fcc_set" ]; then echo $fcc > $C/constant_charge_current && fcc_set=$fcc && glog "charge current ${fcc} uA (thermal level $tlvl)"; fi
 }
+# CHARGE LIMIT (2026-11-07, opt-in): /etc/duo/charge-limit = a percent 50..99 (e.g. 80). At the limit the charge
+# current goes to 0 - the phone keeps running from USB, the battery is held (no input suspend, which would drain it);
+# charging resumes 5 % below. Average of the two gauges. Remove the file (or write 100) to charge to full again.
+limited=0; fcc_before=""
+unlimit() {   # back to the charge current from before the pause (the profiles may change it afterwards)
+  limited=0; fcc_set=""; [ -n "$fcc_before" ] && [ "$fcc_before" != 0 ] && echo $fcc_before > $C/constant_charge_current
+  glog "$1: charging resumed ($(cat $C/constant_charge_current) uA)"
+}
+limit_check() {
+  L=$(cat /etc/duo/charge-limit 2>/dev/null)
+  case "$L" in [5-9][0-9]) ;; *) [ $limited = 1 ] && unlimit "charge limit off"; return;; esac
+  cap=0; n=0; for g in /sys/class/power_supply/bq27742-*; do v=$(cat $g/capacity 2>/dev/null) || continue; cap=$((cap + v)); n=$((n + 1)); done
+  [ $n -gt 0 ] || return; cap=$((cap / n))
+  if [ $limited = 0 ] && [ $cap -ge $L ]; then
+    fcc_before=$(cat $C/constant_charge_current); limited=1; glog "battery ${cap}% >= limit ${L}%: charging paused (running from USB)"
+  elif [ $limited = 1 ] && [ $cap -le $((L - 5)) ]; then unlimit "battery ${cap}% <= $((L - 5))% (limit ${L}%)"; fi
+  [ $limited = 1 ] && [ "$fcc_set" != 0 ] && echo 0 > $C/constant_charge_current && fcc_set=0
+}
 android_profile() {
   [ "$(cat /etc/duo/charge-profile 2>/dev/null)" = android ] || return
   [ -w $C/constant_charge_current ] || return
@@ -91,6 +109,8 @@ while sleep $S; do
   fi
   thermal_level
   if [ $held = 0 ] && [ "$hi" != -999 ]; then
-    if [ "$(cat /etc/duo/charge-profile 2>/dev/null)" = android ]; then android_profile; else default_profile; fi
+    limit_check
+    if [ $limited = 1 ]; then :
+    elif [ "$(cat /etc/duo/charge-profile 2>/dev/null)" = android ]; then android_profile; else default_profile; fi
   fi
 done
