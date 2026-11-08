@@ -10,6 +10,8 @@ set -e
 REPO=$1; B=$2; S=$3; IRD=$4; OUT=$5; L=$REPO/tools/linux
 mkdir -p $OUT; T=$(mktemp -d)
 zcat $IRD | cpio -it 2>/dev/null | grep -E '\.ko$' > $T/list
+# modules the default initramfs does not carry yet (new drivers): EXTRA_MODS="lib/duo/x.ko ..." (default: IPA, mobile data)
+for e in ${EXTRA_MODS-lib/duo/ipa.ko}; do grep -qx "$e" $T/list || echo "$e" >> $T/list; done
 # imx351 out of tree against this build (local register header, never committed)
 # (artifacts/local = the repo's local-only folder; from a .claude/worktrees/<name> checkout: the main checkout's)
 AL=$REPO/artifacts/local

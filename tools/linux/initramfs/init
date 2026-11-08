@@ -92,6 +92,22 @@ if [ -n "$DR" ]; then
   P=$(for d in /sys/class/block/sd*; do grep -q "^PARTNAME=$DR\$" $d/uevent && echo ${d##*/}; done | head -1)
   for i in $(seq 1 40); do [ -n "$P" ] && [ -b /dev/$P ] && break; sleep 0.5
     P=$(for d in /sys/class/block/sd*; do grep -q "^PARTNAME=$DR\$" $d/uevent && echo ${d##*/}; done | head -1); done
+  # OPTIONAL disk encryption (2026-11-07): a LUKS partition is unlocked here like postmarketOS's own initramfs does it
+  # (unl0kr on-screen keyboard -> cryptsetup, mapping "root"); the tools come from the extra initrd crypt.gz
+  # (tools/linux/crypt/make-crypt-initrd.sh, loaded by GRUB only for an encrypted install). Unencrypted: nothing here.
+  if [ -n "$P" ] && [ "$(blkid -o value -s TYPE /dev/$P 2>/dev/null)" = crypto_LUKS ]; then
+    if [ -x /sbin/cryptsetup ] && [ -x /usr/bin/unl0kr ]; then
+      rlog "/dev/$P is encrypted: unlock prompt on the screen"
+      udevd -d --resolve-names=never 2>/dev/null; udevadm trigger --type=devices --action=add; udevadm settle -t 10
+      tried=0
+      until cryptsetup status root 2>/dev/null | grep -qwi active; do
+        CRYPTTAB_SOURCE=/dev/$P CRYPTTAB_TRIED=$tried unl0kr | cryptsetup --perf-no_read_workqueue --perf-no_write_workqueue open /dev/$P root -
+        tried=$((tried + 1))
+      done
+      udevadm control --exit 2>/dev/null; P=mapper/root
+      rlog "unlocked after $tried attempt(s)"
+    else rlog "/dev/$P is encrypted but crypt.gz is not loaded (no cryptsetup/unl0kr)"; fi
+  fi
   mkdir -p /newroot
   if [ -n "$P" ] && mount -o rw /dev/$P /newroot && [ -x /newroot/sbin/init ]; then
     rlog "mounted /dev/$P, switch_root to its /sbin/init"

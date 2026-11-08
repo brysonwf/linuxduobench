@@ -7,12 +7,17 @@ then deconvolves: the impulse response's spectrum = speaker * acoustic path * mi
 few cm from the speaker, so treat it as a rough curve: good for broad resonances, the usable bass limit and big dips -
 not for fine EQ. Prints the smoothed response in 1/3-octave bands (dB, relative to the 1-4 kHz average).
 usage (on the phone, as the session user): duo-speaker-measure.py [seconds=4] [level=0.25]
+  --play [seconds] [level]          only play the sweep (record it with an outside mic, e.g. the PC's webcam)
+  --analyze <rec.wav> [seconds]     deconvolve a recording made elsewhere (48 kHz, any channel count)
 """
 import math, subprocess, sys, wave, struct, os
 import numpy as np
 
-T = float(sys.argv[1]) if len(sys.argv) > 1 else 4.0
-LVL = float(sys.argv[2]) if len(sys.argv) > 2 else 0.25
+MODE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].startswith("--") else ""
+A = sys.argv[2:] if MODE else sys.argv[1:]
+REC_IN = A.pop(0) if MODE == "--analyze" else None
+T = float(A[0]) if len(A) > 0 else 4.0
+LVL = float(A[1]) if len(A) > 1 else 0.25
 FS, F1, F2 = 48000, 80.0, 18000.0
 t = np.arange(int(T * FS)) / FS
 K = T / math.log(F2 / F1)
@@ -27,14 +32,19 @@ def wav_write(path, x, ch=1):
     w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()); w.close()
 
 wav_write("/tmp/sweep.wav", play)
-rec = "/tmp/sweep-rec.wav"
-r = subprocess.Popen(["pw-record", "--rate", str(FS), "--channels", "2", "--format", "s16", rec])
-import time; time.sleep(0.6)
-subprocess.run(["pw-play", "/tmp/sweep.wav"], check=True)
-time.sleep(0.4); r.terminate(); r.wait()
+if MODE == "--play":
+    subprocess.run(["pw-play", "/tmp/sweep.wav"], check=True); sys.exit(0)
+rec = REC_IN or "/tmp/sweep-rec.wav"
+if not REC_IN:
+    r = subprocess.Popen(["pw-record", "--rate", str(FS), "--channels", "2", "--format", "s16", rec])
+    import time; time.sleep(0.6)
+    subprocess.run(["pw-play", "/tmp/sweep.wav"], check=True)
+    time.sleep(0.4); r.terminate(); r.wait()
 w = wave.open(rec); y = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float) / 32768
 y = y.reshape(-1, w.getnchannels())
-if np.std(y[:, 0] - y[:, 1]) < 1e-4:
+if w.getframerate() != FS:
+    print("WARNING: recording is %d Hz, expected %d" % (w.getframerate(), FS))
+if not REC_IN and np.std(y[:, 0] - y[:, 1]) < 1e-4:
     print("WARNING: both channels identical - not the real microphones (check the default source)")
 m = y.mean(axis=1)
 print("recorded %.1f s, peak %.1f dBFS" % (len(m) / FS, 20 * math.log10(max(1e-9, np.max(np.abs(m))))))

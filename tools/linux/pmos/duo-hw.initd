@@ -18,6 +18,13 @@ depend() {
 part() { for d in /sys/class/block/sd*; do grep -q "^PARTNAME=$1\$" $d/uevent && echo ${d##*/}; done; }
 
 start() {
+	# CLOCK fix survives pmOS updates (2026-11-07): an `apk upgrade` of swclock-offset brings back rtc0 (= the broken
+	# rtc-efi) - re-point both scripts at the PMIC RTC whenever that happened (duo-pmos-prepare.sh does it on install).
+	for f in /usr/bin/swclock-offset-boot /usr/bin/swclock-offset-shutdown; do
+		[ -f $f ] && ! grep -q rtc-pm8xxx $f || continue
+		sed -i 's|^rtc_sys_node="/sys/class/rtc/rtc0/since_epoch"|rtc_sys_node=$(for r in /sys/class/rtc/rtc*; do grep -q pm8xxx $r/name \&\& echo $r/since_epoch; done \| head -1)  # Duo: PMIC RTC|' $f
+		echo "duo-hw: re-applied the PMIC RTC fix to $f (pmOS update)" > /dev/kmsg
+	done
 	# live kernel log on disk (2026-11-06): the 2nd pmOS boot wedged SSH with nothing saved past 8 s (pmOS's dmesg
 	# service only snapshots boot). One file per boot, the previous one kept as .1. `cat /dev/kmsg` writes every
 	# record at once (`dmesg -w` block-buffered into the file and the 3rd boot's reset left it empty).

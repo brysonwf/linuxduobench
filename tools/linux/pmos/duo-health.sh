@@ -35,6 +35,13 @@ grep -q SurfaceDuo /proc/asound/cards && ok "sound card Surface-Duo" || bad "no 
 [ -f /etc/pipewire/pipewire.conf.d/60-duo-speaker-tuning.conf ] && ok "speaker tuning conf present" || warn "speaker tuning conf missing"
 j=$(dmesg | grep -ciE "plug type detected|Impedance detect"); [ "$j" = 0 ] && ok "no phantom headset (MBHC off)" || warn "MBHC ran ($j lines): DT without qcom,no-headset-jack?"
 
+# --- mobile data path (IPA v4.1; kernel series 65+)
+if [ -f /lib/duo/$R/ipa.ko ]; then
+  [ -e /sys/class/net/rmnet_ipa0 ] && ok "IPA: rmnet_ipa0 present" || bad "IPA: no rmnet_ipa0 (duo-modem loads ipa.ko before the modem)"
+  mmcli -L 2>/dev/null | grep -q Modem/ && mmcli -m any 2>/dev/null | grep -q "rmnet_ipa0 (net)" \
+    && ok "ModemManager: modem with net port rmnet_ipa0" || warn "ModemManager: no modem with rmnet_ipa0 yet (starts ~40 s after boot)"
+fi
+
 # --- sensors (light/proximity need OUR libssc)
 if [ -s /etc/duo/libssc-patched.md5 ]; then
   [ "$(md5sum /usr/lib/libssc.so.0 | cut -d' ' -f1)" = "$(cat /etc/duo/libssc-patched.md5)" ] \

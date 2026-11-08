@@ -36,6 +36,21 @@ start() {
 		[ "$(cat $r/name 2>/dev/null)" = adsp ] && [ "$(cat $r/state 2>/dev/null)" = offline ] && echo start > $r/state 2>/dev/null
 	done
 
+	# MOBILE DATA (IPA v4.1, 2026-11-07; docs/research/workbench/ipa-v4.1.md): load IPA BEFORE the modem starts (the
+	# order Android uses; with the modem first, IPA got an unexpected init_completed). Its GSI firmware is the phone's own
+	# vendor_a /firmware/ipa_fws.* (read-only loop on super, as duo-hw maps it for the GPU).
+	IPA=/lib/duo/$(uname -r)/ipa.ko
+	if [ -f "$IPA" ] && [ ! -d /sys/module/ipa ]; then
+		ebegin "Duo: IPA (mobile data path)"
+		V=/mnt/vendor-fw; mkdir -p $V
+		if ! mountpoint -q $V; then
+			S=$(part super); L=$(losetup -f) && losetup -r -o $((11369472 * 512)) $L /dev/$S && mount -o ro $L $V
+		fi
+		for f in $V/firmware/ipa_fws.*; do [ -e "$f" ] && ln -sf "$f" "$F/qcom/sm8150/${f##*/}"; done
+		insmod "$IPA" 2>/dev/null
+		eend $?
+	fi
+
 	ebegin "Duo: modem DSP (recovery off)"
 	for r in /sys/class/remoteproc/remoteproc*; do
 		case "$(cat $r/name 2>/dev/null)" in *4080000*|*mpss*|*modem*)
@@ -56,15 +71,24 @@ start() {
 	# ModemManager's qcom-soc plugin drops a QMI modem without a net port, and there is no IPA v4.1 driver yet (no
 	# rmnet_ipa): a veth stand-in tagged by 78-duo-mm-qcom-soc.rules joins the modem object -> GPS (QMI LOC), SMS and
 	# calls through ModemManager / geoclue (2026-11-06). Needs iproute2's ip (busybox ip cannot add links).
-	[ -e /sys/class/net/duo-qmi0 ] || /sbin/ip link add duo-qmi0 type veth peer name duo-qmi1 2>/dev/null
-	/sbin/ip link set duo-qmi0 up 2>/dev/null
+	# (only without IPA: with the IPA driver ModemManager gets the real net port rmnet_ipa0)
+	if [ ! -d /sys/module/ipa ]; then
+		[ -e /sys/class/net/duo-qmi0 ] || /sbin/ip link add duo-qmi0 type veth peer name duo-qmi1 2>/dev/null
+		/sbin/ip link set duo-qmi0 up 2>/dev/null
+	fi
 	command -v qmicli > /dev/null && (
 		for i in $(seq 1 30); do
 			timeout 10 qmicli -d qrtr://0 --dms-set-operating-mode=low-power > /dev/null 2>&1 && break
 			sleep 2
 		done
 		# ModemManager only after the modem is in low-power (straight online from the boot state = the QLink crash)
-		rc-service modemmanager start > /dev/null 2>&1
+		# retry: started while OpenRC is still bringing up the default runlevel, one try did not take (2026-11-07,
+		# ModemManager stayed 'stopped'); then scan, so the modem with its rmnet_ipa0 port is picked up at once
+		for i in $(seq 1 12); do
+			rc-service modemmanager status > /dev/null 2>&1 && break
+			rc-service modemmanager start > /dev/null 2>&1; sleep 5
+		done
+		sleep 3; mmcli -S > /dev/null 2>&1
 	) > /dev/null 2>&1 &
 	(
 		Q=$(part persist); mkdir -p /mnt/persist

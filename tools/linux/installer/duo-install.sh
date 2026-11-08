@@ -10,6 +10,7 @@
 #   duo-install partition --esp [SIZE]       make an EFI system partition (stock Android layout has none; untested)
 #   duo-install install <image.tar.zst> [--key <ssh.pub>]   format linuxduobench (ext4), unpack the image, boot entry
 #   duo-install repair                       fsck, fix / modes + owners, /dev/null, boot entry; then status
+#   duo-install kernel <bundle.tar>          update the kernel: modules into /lib/duo/<release>, then the ESP (*.prev kept)
 #   duo-install backup-gpt | restore-gpt <file>   GPT backup on the ESP (/duo/gpt/) / put one back
 #
 # Every change backs up the GPT to the ESP first and asks you to TYPE the partition's name. Refuses system/firmware
@@ -101,6 +102,8 @@ boot_entry() {   # a GRUB entry that boots the workbench kernel and hands over t
 	grep -q "duo.root=$LABEL" $C && { say "GRUB entry present"; return 0; }
 	# (no bootanim.gz: the installed system plays the animation from its own partition)
 	L=$(grep -m1 'chainloader /duo/' $C | sed 's/ duo\.[a-z]*=[^ ]*//g; s/ #TESTARGS//; s# initrd=/duo/bootanim.gz##')
+	# an encrypted install also loads the unlock tools (crypt.gz) right after the initramfs
+	[ -n "${CRYPT:-}" ] && L=$(echo "$L" | sed 's#initrd=/duo/initramfs.cpio.gz#& initrd=/duo/crypt.gz#')
 	[ -n "$L" ] || die "no chainloader line to copy in grub.cfg"
 	printf 'menuentry "Linux Duo Bench (installed on the %s partition)" --id ldb {\n  search --no-floppy --file --set=root /duo/vmlinuz.efi\n%s duo.root=%s duo.dual=1\n}\n' "$LABEL" "$L" "$LABEL" >> $C
 	sync; say "GRUB entry added (boot it once: next_entry=<its position>, see duo-boot-pmos.sh)"
@@ -114,12 +117,26 @@ fixperms() {   # $1 = mounted root
 }
 
 install_image() {
-	I=${1:-}; [ -f "$I" ] || die "install <image.tar.zst> [--key <ssh.pub>]"; KEY=""; [ "${2:-}" = --key ] && KEY=${3:-}
+	I=${1:-}; [ -f "$I" ] || die "install <image.tar.zst> [--key <ssh.pub>] [--encrypt <crypt.gz>]"; shift
+	KEY=""; CRYPT=""
+	while [ $# -gt 0 ]; do case $1 in
+		--key) KEY=${2:-}; shift 2;;
+		--encrypt) CRYPT=${2:-}; [ -f "$CRYPT" ] || die "--encrypt <crypt.gz> (tools/linux/crypt/make-crypt-initrd.sh)"; shift 2;;
+		*) die "unknown option $1";; esac; done
 	P=$(partdev $LABEL) || die "no '$LABEL' partition (duo-install partition ...)"
 	grep -q "^$P " /proc/mounts && die "$P is mounted"
-	confirm "$LABEL" "FORMAT $P ($LABEL) and install $(basename $I)"
-	[ -n "${LDB_DEV:-}" ] || backup_gpt; mkfs.ext4 -F -q -L $LABEL $P || die "mkfs failed"
-	mkdir -p $T; mount $P $T || die "mount failed"
+	confirm "$LABEL" "FORMAT $P ($LABEL) and install $(basename $I)$([ -n "$CRYPT" ] && echo ' ENCRYPTED (LUKS2)')"
+	[ -n "${LDB_DEV:-}" ] || backup_gpt
+	DEV=$P
+	if [ -n "$CRYPT" ]; then   # OPTIONAL encryption: the tools come from crypt.gz (no "." entry: safe to unpack over /)
+		zcat "$CRYPT" | (cd / && cpio -idmu --quiet 2>/dev/null); command -v cryptsetup > /dev/null || die "crypt.gz has no cryptsetup"
+		say "LUKS2 format of $P - choose the passphrase you will type on the unlock screen at every boot:"
+		VP=""; [ -t 0 ] && VP=--verify-passphrase   # (passphrase verification needs a terminal)
+		cryptsetup luksFormat --type luks2 -q $VP $P || die "luksFormat failed"
+		cryptsetup open $P root || die "cannot open the new LUKS container"; DEV=/dev/mapper/root
+	fi
+	mkfs.ext4 -F -q -L $LABEL $DEV || die "mkfs failed"
+	mkdir -p $T; mount $DEV $T || die "mount failed"
 	say "unpacking $(basename $I) ..."; zstd -dc "$I" | tar -xpf - -C $T --numeric-owner || { umount $T; die "unpack failed"; }
 	fixperms $T
 	# a release image has an empty /home (make-ldb-image.sh --release): the auto-login user (pmOS uid 10000) needs one
@@ -127,19 +144,53 @@ install_image() {
 	if [ -n "$U" ] && [ ! -d $T/home/$U ]; then mkdir -p $T/home/$U; chown 10000:10000 $T/home/$U; chmod 700 $T/home/$U; say "created /home/$U"; fi
 	[ -n "$KEY" ] && { mkdir -p $T/root/.ssh; cat "$KEY" >> $T/root/.ssh/authorized_keys; chmod 700 $T/root/.ssh; chmod 600 $T/root/.ssh/authorized_keys; say "SSH key added for root"; }
 	: > $T/etc/machine-id; [ -x $T/sbin/init ] || { umount $T; die "the image has no /sbin/init"; }
-	sync; umount $T; boot_entry
+	sync; umount $T
+	if [ -n "$CRYPT" ]; then
+		cryptsetup close root
+		has_esp && { esp_mount; cp "$CRYPT" $ESPMNT/duo/crypt.gz && sync && say "crypt.gz on the ESP (the unlock screen's tools)"; }
+	fi
+	boot_entry
 	has_esp && say "installed. Boot it from GRUB (entry 'Linux Duo Bench')." || say "installed."
 }
 
 repair() {
 	P=$(partdev $LABEL) || die "no '$LABEL' partition"; grep -q "^$P " /proc/mounts && die "$P is mounted"
+	if [ "$(blkid -o value -s TYPE $P 2>/dev/null)" = crypto_LUKS ]; then   # encrypted: work on the opened mapping
+		[ -b /dev/mapper/root ] || die "$P is encrypted: open it first (cryptsetup open $P root), then repair again"
+		P=/dev/mapper/root
+	fi
 	say "fsck $P ..."; e2fsck -fy $P; rc=$?; [ $rc -le 2 ] || say "fsck exit $rc - look at the output above"
 	mkdir -p $T; mount $P $T || die "mount failed after fsck"; fixperms $T; sync; umount $T
 	boot_entry; status
 }
 
+kernel_update() {   # install a kernel bundle (tools/linux/release/make-kernel-bundle.sh): modules first, then the ESP
+	B=${1:-}; [ -f "$B" ] || die "kernel <linuxduobench-kernel-<release>.tar>"
+	W=/tmp/duo-kernel; rm -rf $W; mkdir -p $W; tar -xf "$B" -C $W || die "cannot unpack $B"
+	(cd $W && md5sum -c MD5SUMS > /dev/null) || die "bundle checksums do not match"
+	REL=$(cat $W/RELEASE); [ -n "$REL" ] || die "no RELEASE in the bundle"
+	# 1. modules into the installed system (where its services load them from: /lib/duo/<release>/)
+	if [ "$(cat /etc/os-release 2>/dev/null | grep -c postmarketOS)" -gt 0 ] && [ -d /lib/duo ]; then R=""
+	else P=$(partdev $LABEL) || die "no '$LABEL' partition"; mkdir -p $T; mountpoint -q $T || mount $P $T || die "mount failed"; R=$T; fi
+	mkdir -p $R/lib/duo/$REL; tar -xzf $W/duo-mods-$REL.tar.gz -C $R/lib/duo/$REL || die "modules unpack failed"
+	chown -R 0:0 $R/lib/duo/$REL; say "modules: $(find $R/lib/duo/$REL -name '*.ko' | wc -l) in /lib/duo/$REL"
+	[ -n "$R" ] && { sync; umount $T; }
+	# 2. boot files on the ESP, the old set kept as *.prev (one step back: rename them back)
+	has_esp || { say "no ESP: put vmlinuz.efi/duo.dtb/initramfs into an ABL image instead (abl/make-abl-image.sh)"; return 0; }
+	esp_mount; E=$ESPMNT/duo
+	need=$(( ($(stat -c %s $W/vmlinuz.efi) + $(stat -c %s $W/initramfs.cpio.gz) + $(stat -c %s $W/duo.dtb)) / 1024 ))
+	rm -f $E/vmlinuz.efi.prev $E/initramfs.cpio.gz.prev $E/duo.dtb.prev $E/test.efi $E/test.dtb $E/test-extra.gz
+	free=$(df -k $ESPMNT | awk 'NR==2{print $4}'); [ $free -gt $((need + 2048)) ] || die "ESP: $free KB free, need $need KB"
+	for f in vmlinuz.efi duo.dtb initramfs.cpio.gz; do cp $W/$f $E/$f.new; done; sync
+	for f in vmlinuz.efi duo.dtb initramfs.cpio.gz; do
+		[ "$(md5sum < $E/$f.new)" = "$(md5sum < $W/$f)" ] || die "$f copy on the ESP is damaged (old set untouched)"; done
+	for f in vmlinuz.efi duo.dtb initramfs.cpio.gz; do mv $E/$f $E/$f.prev; mv $E/$f.new $E/$f; done; sync
+	say "kernel $REL installed (previous set kept as *.prev on the ESP). Reboot to use it."
+}
+
 case "${1:-status}" in
 	status) status;;
+	kernel) shift; kernel_update "$@";;
 	partition) shift; partition "$@";;
 	install) shift; install_image "$@";;
 	repair) repair;;
