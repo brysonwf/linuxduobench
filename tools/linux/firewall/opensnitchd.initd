@@ -1,0 +1,16 @@
+#!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-2.0-only
+# OpenSnitch daemon on the Duo's postmarketOS (docs/research/workbench/firewall.md). The UI (opensnitch-ui, in the
+# user's session) connects to its socket and answers the prompts; without a UI the daemon applies its default action.
+description="OpenSnitch per-application firewall"
+command=/usr/local/bin/opensnitchd
+command_args="-rules-path /etc/opensnitchd/rules -config-file /etc/opensnitchd/default-config.json"
+command_background=true
+pidfile=/run/opensnitchd.pid
+output_log=/var/log/opensnitchd.log
+error_log=/var/log/opensnitchd.log
+
+depend() {
+	need net
+	after nftables
+}
