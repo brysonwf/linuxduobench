@@ -74,23 +74,17 @@ for f in deviceinfo:usr/share/deviceinfo/deviceinfo duo-hw.initd:etc/init.d/duo-
          nftables/02_duo_trusted_only.nft:etc/nftables.d/02_duo_trusted_only.nft \
          duo-health.sh:usr/local/sbin/duo-health \
          78-duo-mm-qcom-soc.rules:etc/udev/rules.d/78-duo-mm-qcom-soc.rules \
-         79-duo-uinput.rules:etc/udev/rules.d/79-duo-uinput.rules \
          80-duo-udisks-hide-ufs.rules:etc/udev/rules.d/80-duo-udisks-hide-ufs.rules \
          duo-mtp.initd:etc/init.d/duo-mtp \
          duo-bt-addr.initd:etc/init.d/duo-bt-addr duo-bt-addr.sh:usr/local/sbin/duo-bt-addr.sh \
          duo-gps-assist.initd:etc/init.d/duo-gps-assist duo-gps-assist.sh:usr/local/sbin/duo-gps-assist.sh \
          ../desktop/duo-mtp.sh:usr/local/sbin/duo-mtp.sh \
-         ../desktop/duo-keyboard:usr/local/bin/duo-keyboard ../desktop/duo-keyboard.py:usr/local/bin/duo-keyboard.py \
-         ../desktop/duo-touchpad.py:usr/local/bin/duo-touchpad.py ../desktop/duo-tapbox.py:usr/local/bin/duo-tapbox.py \
+         ../desktop/duo-tapbox.py:usr/local/bin/duo-tapbox.py \
          ../desktop/duo-touch-calib.py:usr/local/sbin/duo-touch-calib.py \
-         ../desktop/org.duo.Keyboard.desktop:usr/local/share/applications/org.duo.Keyboard.desktop \
          ../desktop/duo-move-window.py:usr/local/bin/duo-move-window \
-         ../desktop/duo-display-mode.sh:usr/local/bin/duo-display-mode \
-         ../desktop/duo-dictate.py:usr/local/bin/duo-dictate.py \
          81-duo-edge-touch.rules:etc/udev/rules.d/81-duo-edge-touch.rules \
          50-duo-sensor-claim.rules:etc/polkit-1/rules.d/50-duo-sensor-claim.rules \
          ../desktop/duo-edge.py:usr/local/bin/duo-edge.py ../desktop/org.duo.Edge.desktop:etc/xdg/autostart/org.duo.Edge.desktop \
-         ../desktop/duo-dock-watch:usr/local/bin/duo-dock-watch ../desktop/org.duo.DockWatch.desktop:etc/xdg/autostart/org.duo.DockWatch.desktop \
          ../camera/duo-autofocus.py:usr/local/bin/duo-autofocus.py ../camera/org.duo.Autofocus.desktop:etc/xdg/autostart/org.duo.Autofocus.desktop; do
 # duo-edge.py (2026-11-06): hinge-band touch correction + outer-edge swipe moves the app to the other screen (Phosh)
 # (the hinge tabs, duo-screen-tab, were dropped 2026-11-06; the script stays in the repo)
@@ -98,6 +92,25 @@ for f in deviceinfo:usr/share/deviceinfo/deviceinfo duo-hw.initd:etc/init.d/duo-
   [ -s $P/$src ] || { echo "missing $P/$src"; exit 1; }
   tr -d '\r' < $P/$src | ssh $O $H "mkdir -p \$(dirname $R/$dst); cat > $R/$dst" && echo "installed /$dst"
 done
+# Hingeboard = the keyboard / laptop-mode app (own repo since 2026-11-07: github.com/brysonwf/hingeboard), installed
+# from a local checkout (HINGEBOARD=<dir>, default ../hingeboard next to this repo) with its install.sh. The old duo-*
+# names it replaces are removed; a tinydm default still on the old desktop session moves to Hingeboard's.
+HB=${HINGEBOARD:-../hingeboard}
+if [ -f "$HB/install.sh" ]; then
+  ssh $O $H "cd $R && rm -f usr/local/bin/duo-keyboard usr/local/bin/duo-keyboard.py usr/local/bin/duo-touchpad.py \
+    usr/local/bin/duo-display-mode usr/local/bin/duo-dictate.py usr/local/bin/duo-dock-watch usr/local/bin/duo-desktop-session \
+    usr/local/sbin/duo-session usr/local/share/applications/org.duo.Keyboard.desktop etc/xdg/autostart/org.duo.DockWatch.desktop \
+    etc/udev/rules.d/79-duo-uinput.rules usr/share/wayland-sessions/duo-desktop.desktop etc/doas.d/duo-session.conf etc/xdg/labwc/autostart etc/xdg/labwc/environment etc/xdg/labwc/rc.xml"
+  (cd "$HB" && tar cf - --exclude=.git .) | ssh $O $H "rm -rf /tmp/hingeboard; mkdir -p /tmp/hingeboard; tar xf - -C /tmp/hingeboard; ROOT=$R sh /tmp/hingeboard/install.sh"
+  # its packages: wl-mirror (TV mirror), Vosk + the small English model (the keyboard's offline voice-to-text button)
+  ssh $O $H "chroot $R sh -c 'apk info -e wl-mirror py3-vosk-api vosk-model-small-en-us > /dev/null || apk add -q wl-mirror py3-vosk-api vosk-model-small-en-us' < /dev/null 2>&1 | tail -1"
+  ssh $O $H "L=\$(readlink $R/var/lib/tinydm/default-session.desktop 2>/dev/null); case \"\$L\" in *duo-desktop*) ln -sf /usr/share/wayland-sessions/hingeboard-desktop.desktop $R/var/lib/tinydm/default-session.desktop; echo 'tinydm: desktop session -> Hingeboard';; esac"
+else
+  echo "WARNING: no Hingeboard checkout at $HB - the keyboard app is not installed"
+fi
+# reachable while DOCKED (the dock takes the USB-C port, so no USB network): hostname "duo" + avahi = ssh root@duo.local
+# over Wi-Fi (the firewall accepts inbound on wlan)
+ssh $O $H "chroot $R sh -c 'command -v avahi-daemon > /dev/null || apk add -q avahi' < /dev/null 2>&1 | tail -1; echo duo > $R/etc/hostname; grep -q '^127.0.1.1' $R/etc/hosts || printf '127.0.1.1\tduo\n' >> $R/etc/hosts; chroot $R rc-update add avahi-daemon default > /dev/null 2>&1"
 # duo-gps (tools/linux/modem/duo-gps.c, built ON pmOS: gcc duo-gps.c $(pkg-config --cflags --libs qmi-glib)) for
 # duo-gps-assist; local copy artifacts/local/duo-gps-pmos (prepare may run from the workbench, which has no compiler)
 [ -s artifacts/local/duo-gps-pmos ] && cat artifacts/local/duo-gps-pmos | ssh $O $H "mkdir -p $R/usr/local/bin; cat > $R/usr/local/bin/duo-gps; chmod 755 $R/usr/local/bin/duo-gps" && echo "installed /usr/local/bin/duo-gps"
@@ -138,7 +151,7 @@ CMD="R=$R
   chmod 755 \$R/etc/init.d/duo-charger \$R/usr/local/sbin/duo-charger-guard.sh; chroot \$R rc-update add duo-charger default > /dev/null
   # Microsoft's sw-JEITA + step charge profile (android-parity.md item 3; enabled 2026-11-07)
   mkdir -p \$R/etc/duo; [ -f \$R/etc/duo/charge-profile ] || echo android > \$R/etc/duo/charge-profile
-  chmod 755 \$R/usr/local/bin/duo-keyboard \$R/usr/local/bin/duo-keyboard.py \$R/usr/local/bin/duo-touchpad.py \$R/usr/local/bin/duo-tapbox.py \$R/usr/local/sbin/duo-touch-calib.py \$R/usr/local/bin/duo-move-window \$R/usr/local/bin/duo-display-mode \$R/usr/local/bin/duo-edge.py \$R/usr/local/bin/duo-dock-watch \$R/usr/local/bin/duo-autofocus.py \$R/usr/local/sbin/duo-health \$R/usr/local/sbin/duo-speaker-tuning
+  chmod 755 \$R/usr/local/bin/duo-tapbox.py \$R/usr/local/sbin/duo-touch-calib.py \$R/usr/local/bin/duo-move-window \$R/usr/local/bin/duo-edge.py \$R/usr/local/bin/duo-autofocus.py \$R/usr/local/sbin/duo-health \$R/usr/local/sbin/duo-speaker-tuning
   # watchdog takeover from the initramfs bridge feeder (boot runlevel = early, before sshd/tinydm)
   chmod 755 \$R/etc/init.d/duo-watchdog \$R/usr/local/sbin/duo-wdt-feeder; chroot \$R rc-update add duo-watchdog boot > /dev/null
   # Linux Duo Bench boot animation: plays from the boot runlevel, ended before tinydm (Phosh needs the panels)

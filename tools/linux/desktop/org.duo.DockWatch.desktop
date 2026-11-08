@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Duo dock watcher
-Comment=USB-C dock plugged in -> keyboard mode, unplugged -> phone mode
-Exec=/usr/local/bin/duo-dock-watch
-NoDisplay=true
-X-GNOME-Autostart-enabled=true
-OnlyShowIn=Phosh;GNOME;

@@ -1,3 +1,0 @@
-# Surface Duo (2026-11-06): the keyboard app (duo-keyboard.py) and the touchpad mode (duo-touchpad.py) run as the session
-# user and create virtual input devices -> /dev/uinput for the input group (the session user is in it).
-KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"
