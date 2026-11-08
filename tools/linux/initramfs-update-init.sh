@@ -10,6 +10,11 @@ tr -d '\r' < "$REPO/tools/linux/initramfs/init" > init; chmod 755 init
 # charger (docs/research/33 "Charger"): guard script + the qcom_smbx module built for the CURRENT kernel tree
 mkdir -p usr/local/bin lib/duo
 tr -d '\r' < "$REPO/tools/linux/duo-charger-guard.sh" > usr/local/bin/duo-charger-guard.sh; chmod 755 usr/local/bin/duo-charger-guard.sh
+# speaker DSP tuning generator (run by /init; adsp-calibration.md) - tools only, the tuning is made on the phone
+mkdir -p lib/duo/audio-tuning
+for f in acdb-dump.py acdb-cal.py acdb-topologies.py duo-speaker-tuning.sh; do
+  tr -d '\r' < "$REPO/tools/linux/audio-tuning/$f" > lib/duo/audio-tuning/$f; chmod 755 lib/duo/audio-tuning/$f
+done
 # the kernel BUILD dir (2026-11-07: the clean kernel builds out of tree - tools/linux/kernel/build.sh - so the .ko files
 # and .config live in /root/build-duo; the old in-tree /root/linux still works via KTREE=/root/linux)
 K=${KTREE:-/root/build-duo}

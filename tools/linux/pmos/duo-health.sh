@@ -32,7 +32,14 @@ pidof phosh > /dev/null && ok "Phosh running" || warn "Phosh not running (deskto
 
 # --- audio
 grep -q SurfaceDuo /proc/asound/cards && ok "sound card Surface-Duo" || bad "no Surface-Duo sound card"
-[ -f /etc/pipewire/pipewire.conf.d/60-duo-speaker-tuning.conf ] && ok "speaker tuning conf present" || warn "speaker tuning conf missing"
+# speaker: Microsoft's DSP tuning (adsp-calibration.md) when its files exist, else PipeWire's stand-in EQ - never both
+F=/lib/firmware/qcom/sm8150/microsoft; PW=/etc/pipewire/pipewire.conf.d/60-duo-speaker-tuning.conf
+if [ -s $F/avcs-topologies.bin ] && [ -s $F/speaker-copp.bin ] && [ -s $F/speaker-afe.bin ]; then
+  [ -f $PW ] && bad "speaker tuned twice: DSP tuning files AND the PipeWire stand-in ($PW)" || ok "speaker DSP tuning files present (PipeWire stand-in off)"
+  dmesg | grep -q "custom topologies ([0-9]* bytes): 0" && ok "DSP custom topologies registered" || warn "DSP custom topologies not registered yet (nothing played since boot?)"
+else
+  [ -f $PW ] && warn "speaker DSP tuning missing: PipeWire stand-in EQ in use" || bad "speaker untuned: no DSP tuning files and no PipeWire stand-in"
+fi
 j=$(dmesg | grep -ciE "plug type detected|Impedance detect"); [ "$j" = 0 ] && ok "no phantom headset (MBHC off)" || warn "MBHC ran ($j lines): DT without qcom,no-headset-jack?"
 
 # --- mobile data path (IPA v4.1; kernel series 65+)

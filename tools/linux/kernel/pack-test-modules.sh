@@ -32,6 +32,11 @@ done < $T/list
 [ -z "$MISS" ] || { echo "MISSING in the build:$MISS"; exit 1; }
 # INIT=1: the repo's current /init too (tests an init change in the same one-shot)
 if [ "${INIT:-0}" = 1 ]; then tr -d '\r' < $L/initramfs/init > $T/root/init; chmod 755 $T/root/init; echo "with /init"; fi
+# the speaker-tuning generator (/init runs it: makes the DSP tuning from the phone's own ACDB; no vendor data here)
+mkdir -p $T/root/lib/duo/audio-tuning
+for f in acdb-dump.py acdb-cal.py acdb-topologies.py duo-speaker-tuning.sh; do
+  tr -d '\r' < $L/audio-tuning/$f > $T/root/lib/duo/audio-tuning/$f; chmod 755 $T/root/lib/duo/audio-tuning/$f
+done
 V=$(cat $B/include/config/kernel.release)
 for k in $(find $T/root -name '*.ko'); do m=$(modinfo -F vermagic $k | cut -d' ' -f1); [ "$m" = "$V" ] || { echo "vermagic $m != $V: $k"; exit 1; }; done
 (cd $T/root && find lib $( [ -f init ] && echo init ) | cpio -o -H newc -R 0:0 2>/dev/null) | gzip -9 > $OUT/test-extra.gz	# paths only, never "."

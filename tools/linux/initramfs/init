@@ -321,6 +321,11 @@ fi
   n=0; for f in $V/firmware/a630_sqe.fw $V/firmware/a640_gmu.bin $V/firmware/a640_zap.*; do
     [ -e "$f" ] || continue; ln -sf "$f" /lib/firmware/qcom/${f##*/}; n=$((n+1)); done
   echo "duo-linux gpu: $n firmware files linked from vendor_a" > /dev/kmsg
+  # speaker DSP tuning (2026-11-07, docs/research/workbench/adsp-calibration.md): made from the phone's own ACDB on
+  # vendor_a into /lib/firmware/qcom/sm8150/microsoft (RAM); the kernel loads it on the first speaker playback and
+  # plays untuned without it.
+  G=/lib/duo/audio-tuning/duo-speaker-tuning.sh
+  [ -x $G ] && command -v python3 > /dev/null && echo "duo-linux audio: $($G $V 2>&1 | tail -1)" > /dev/kmsg
 ) &
 
 # CHARGER (2026-11-04; docs/research/33 "Charger"): PM8150B SMB5 via qcom_smbx (module, tools/linux/patches/smb5),

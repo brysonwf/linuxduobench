@@ -78,6 +78,18 @@ start() {
 	done
 	eend 0
 
+	# Speaker DSP tuning (2026-11-07, adsp-calibration.md): Microsoft's speaker chain made from the phone's own ACDB
+	# (once; kept in /lib/firmware). With it the kernel tunes the speaker in the DSP, so PipeWire's stand-in EQ +
+	# limiter (60-duo-speaker-tuning.conf) must be off; without it (no vendor_a) the stand-in stays on.
+	ebegin "Duo: speaker DSP tuning"
+	P=/etc/pipewire/pipewire.conf.d/60-duo-speaker-tuning.conf
+	if /usr/local/sbin/duo-speaker-tuning $V > /dev/null 2>&1; then
+		[ -f $P ] && mv -f $P $P.off
+	else
+		[ -f $P.off ] && [ ! -f $P ] && mv $P.off $P
+	fi
+	eend 0
+
 	# TWO-SCREEN mode (D3, 2026-11-06): kernel cmdline duo.dual=1 or the file /etc/duo/dual. Then both digitizers get an
 	# iptsd and a WL_OUTPUT rule, DSI-2 stays connected and phoc.ini has both outputs side by side (DSI-1 left, DSI-2
 	# = camera side right). Single-screen (default): only DSI-1, DSI-2 hidden from phoc.

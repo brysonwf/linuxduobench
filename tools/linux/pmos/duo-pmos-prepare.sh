@@ -67,6 +67,10 @@ for f in deviceinfo:usr/share/deviceinfo/deviceinfo duo-hw.initd:etc/init.d/duo-
          ucm/Microsoft/SurfaceDuo/Speaker.conf:usr/share/alsa/ucm2/Microsoft/SurfaceDuo/Speaker.conf \
          wireplumber/51-duo-no-loopback.conf:etc/wireplumber/wireplumber.conf.d/51-duo-no-loopback.conf \
          pipewire/60-duo-speaker-tuning.conf:etc/pipewire/pipewire.conf.d/60-duo-speaker-tuning.conf \
+         ../audio-tuning/duo-speaker-tuning.sh:usr/local/sbin/duo-speaker-tuning \
+         ../audio-tuning/acdb-dump.py:usr/local/share/duo/audio-tuning/acdb-dump.py \
+         ../audio-tuning/acdb-cal.py:usr/local/share/duo/audio-tuning/acdb-cal.py \
+         ../audio-tuning/acdb-topologies.py:usr/local/share/duo/audio-tuning/acdb-topologies.py \
          nftables/02_duo_trusted_only.nft:etc/nftables.d/02_duo_trusted_only.nft \
          duo-health.sh:usr/local/sbin/duo-health \
          78-duo-mm-qcom-soc.rules:etc/udev/rules.d/78-duo-mm-qcom-soc.rules \
@@ -134,7 +138,7 @@ CMD="R=$R
   chmod 755 \$R/etc/init.d/duo-charger \$R/usr/local/sbin/duo-charger-guard.sh; chroot \$R rc-update add duo-charger default > /dev/null
   # Microsoft's sw-JEITA + step charge profile (android-parity.md item 3; enabled 2026-11-07)
   mkdir -p \$R/etc/duo; [ -f \$R/etc/duo/charge-profile ] || echo android > \$R/etc/duo/charge-profile
-  chmod 755 \$R/usr/local/bin/duo-keyboard \$R/usr/local/bin/duo-keyboard.py \$R/usr/local/bin/duo-touchpad.py \$R/usr/local/bin/duo-tapbox.py \$R/usr/local/sbin/duo-touch-calib.py \$R/usr/local/bin/duo-move-window \$R/usr/local/bin/duo-display-mode \$R/usr/local/bin/duo-edge.py \$R/usr/local/bin/duo-dock-watch \$R/usr/local/bin/duo-autofocus.py \$R/usr/local/sbin/duo-health
+  chmod 755 \$R/usr/local/bin/duo-keyboard \$R/usr/local/bin/duo-keyboard.py \$R/usr/local/bin/duo-touchpad.py \$R/usr/local/bin/duo-tapbox.py \$R/usr/local/sbin/duo-touch-calib.py \$R/usr/local/bin/duo-move-window \$R/usr/local/bin/duo-display-mode \$R/usr/local/bin/duo-edge.py \$R/usr/local/bin/duo-dock-watch \$R/usr/local/bin/duo-autofocus.py \$R/usr/local/sbin/duo-health \$R/usr/local/sbin/duo-speaker-tuning
   # watchdog takeover from the initramfs bridge feeder (boot runlevel = early, before sshd/tinydm)
   chmod 755 \$R/etc/init.d/duo-watchdog \$R/usr/local/sbin/duo-wdt-feeder; chroot \$R rc-update add duo-watchdog boot > /dev/null
   # Linux Duo Bench boot animation: plays from the boot runlevel, ended before tinydm (Phosh needs the panels)
