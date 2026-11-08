@@ -19,8 +19,9 @@ ssh $O $H "zcat /proc/config.gz 2>/dev/null | grep -q '^CONFIG_NETFILTER_NETLINK
   { echo 'kernel without NFQUEUE: boot kernel series 61+ first'; exit 1; }"
 cat $T | ssh $O $H "cat > /var/tmp/opensnitch-$V.tar.gz"
 tr -d '\r' < $D/opensnitchd.initd | ssh $O $H 'cat > /var/tmp/opensnitchd.initd'
-# the build block goes over stdin (dropbear drops long commands)
-cat <<EOF | ssh $O $H sh
+# the build block is copied to the phone first, then run with stdin from /dev/null (dropbear drops long commands, and
+# a block piped into sh is eaten by the first command that reads stdin, e.g. apk add)
+cat <<EOF | ssh $O $H 'cat > /var/tmp/os-build.sh'
 set -e
 apk add -q go make protobuf-dev protoc libnetfilter_queue-dev libpcap-dev git \
   python3 py3-pip py3-pyqt6 py3-grpcio py3-protobuf py3-slugify py3-packaging qt6-qtbase-sqlite > /var/tmp/os-apk.log 2>&1 ||
@@ -43,4 +44,5 @@ pip install --break-system-packages --no-deps --prefix=/usr/local . > /var/tmp/o
 echo "opensnitchd: \$(/usr/local/bin/opensnitchd -version 2>&1 | head -1)"
 echo "ui: \$(ls /usr/local/bin/opensnitch-ui 2>/dev/null || echo missing)"
 EOF
+ssh $O $H 'sh /var/tmp/os-build.sh < /dev/null'
 echo "built. Not enabled yet: start it with 'rc-service opensnitchd start' and the UI with 'opensnitch-ui' in the Phosh session."

@@ -13,7 +13,8 @@ R=${1%/}; OUT=$2
 L=$R/usr/share/mkinitfs/files-extra/30-unl0kr.files
 LIST="/sbin/cryptsetup /usr/bin/unl0kr /sbin/udevd /bin/udevadm /etc/unl0kr.conf /etc/unl0kr.conf.d /usr/share/X11/xkb
 /usr/share/libinput /usr/lib/udev/libinput-device-group /usr/lib/udev/libinput-fuzz-extract /usr/lib/udev/libinput-fuzz-to-zero
-/usr/lib/udev/rules.d/80-libinput-device-groups.rules /usr/lib/udev/rules.d/90-libinput-fuzz-override.rules"
+/usr/lib/udev/rules.d"
+# (all of rules.d, not only libinput's two: without 60-input-id/60-evdev libinput rejects every touchscreen, 2026-11-07)
 [ -f $L ] && LIST="$LIST $(grep -v '^#' $L | sed 's/\*.*//')"
 W=$(mktemp -d); chmod 755 $W
 add() {   # $1 = absolute path inside the root (file, dir or symlink)

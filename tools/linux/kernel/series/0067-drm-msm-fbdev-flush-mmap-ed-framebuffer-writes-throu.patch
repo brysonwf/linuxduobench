@@ -1,0 +1,82 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bryson <brysonwf@gmail.com>
+Date: Sat, 7 Nov 2026 19:32:23 -0500
+Subject: [PATCH] drm/msm: fbdev: flush mmap()ed framebuffer writes through
+ deferred I/O
+
+msm_fbdev mapped the GEM buffer straight into userspace, so writes into an mmap()ed /dev/fb0 never
+reached fb_dirty. Video-mode panels hide this because they scan memory continuously; command-mode DSI
+panels only update on a flush, and show nothing that userspace draws through fbdev (unl0kr, splash
+and console tools).
+
+Use deferred I/O for mmap like drm_fbdev_dma: written pages are tracked and flushed through the
+existing fb_dirty callback 20 times a second. The fbdev buffer is a vmap() of shmem pages, which
+deferred I/O resolves with vmalloc_to_page().
+
+Tested on a Surface Duo (two command-mode DSC panels): a solid fill written through mmap() now
+appears on both panels (before: unchanged), and unl0kr's framebuffer backend draws its unlock
+screen.
+
+This patch was written by Claude (Anthropic's AI assistant) under the direction of Bryson, who reviewed and
+tested it on a Surface Duo.
+
+Signed-off-by: Bryson <brysonwf@gmail.com>
+---
+ drivers/gpu/drm/msm/msm_fbdev.c | 23 ++++++++++++++---------
+ 1 file changed, 14 insertions(+), 9 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/msm_fbdev.c b/drivers/gpu/drm/msm/msm_fbdev.c
+index fd19995b1..c9030f1ab 100644
+--- a/drivers/gpu/drm/msm/msm_fbdev.c
++++ b/drivers/gpu/drm/msm/msm_fbdev.c
+@@ -29,14 +29,6 @@ FB_GEN_DEFAULT_DEFERRED_SYSMEM_OPS(msm_fbdev,
+ 				   drm_fb_helper_damage_range,
+ 				   drm_fb_helper_damage_area)
+ 
+-static int msm_fbdev_mmap(struct fb_info *info, struct vm_area_struct *vma)
+-{
+-	struct drm_fb_helper *helper = (struct drm_fb_helper *)info->par;
+-	struct drm_gem_object *bo = msm_framebuffer_bo(helper->fb, 0);
+-
+-	return drm_gem_prime_mmap(bo, vma);
+-}
+-
+ static void msm_fbdev_fb_destroy(struct fb_info *info)
+ {
+ 	struct drm_fb_helper *helper = (struct drm_fb_helper *)info->par;
+@@ -45,6 +37,7 @@ static void msm_fbdev_fb_destroy(struct fb_info *info)
+ 
+ 	DBG();
+ 
++	fb_deferred_io_cleanup(info);
+ 	drm_fb_helper_fini(helper);
+ 
+ 	/* this will free the backing object */
+@@ -59,7 +52,7 @@ static const struct fb_ops msm_fb_ops = {
+ 	__FB_DEFAULT_DEFERRED_OPS_RDWR(msm_fbdev),
+ 	DRM_FB_HELPER_DEFAULT_OPS,
+ 	__FB_DEFAULT_DEFERRED_OPS_DRAW(msm_fbdev),
+-	.fb_mmap = msm_fbdev_mmap,
++	__FB_DEFAULT_DEFERRED_OPS_MMAP(msm_fbdev),
+ 	.fb_destroy = msm_fbdev_fb_destroy,
+ };
+ 
+@@ -144,6 +137,18 @@ int msm_fbdev_driver_fbdev_probe(struct drm_fb_helper *helper,
+ 	fbi->fix.smem_start = paddr;
+ 	fbi->fix.smem_len = bo->size;
+ 
++	/*
++	 * Command-mode panels only update on a flush: track writes into the mmap()ed framebuffer
++	 * with deferred I/O so they reach the panel through fb_dirty, like kernel-side drawing does.
++	 * The buffer is a vmap() of shmem pages, which deferred I/O can resolve.
++	 */
++	helper->fbdefio.delay = HZ / 20;
++	helper->fbdefio.deferred_io = drm_fb_helper_deferred_io;
++	fbi->fbdefio = &helper->fbdefio;
++	ret = fb_deferred_io_init(fbi);
++	if (ret)
++		goto fail;
++
+ 	DBG("par=%p, %dx%d", fbi->par, fbi->var.xres, fbi->var.yres);
+ 	DBG("allocated %dx%d fb", fb->width, fb->height);
+ 
