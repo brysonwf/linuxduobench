@@ -27,7 +27,7 @@ process.stdin.on('end', () => {
   const isClaudeMd = /(^|\/)CLAUDE\.md$/.test(p);
   const isCode = /\.(js|mjs|cjs|ts|tsx|jsx|css|scss|html|py|java|kt|sh)$/.test(p);
   let warn = null, block = false;
-  if (isMemory && n > 120) warn = `memory file is ${n} lines (limit 120): split it by section (brysonslife/tools/memory-lint/split_memory.py)`;
+  if (isMemory && n > 120) warn = `memory file is ${n} lines (limit 120): split it by section (memory-lint: the page's Split button, or node memory-lint/cli.js --fix=split)`;
   else if (isClaudeMd && !/\.claude\//.test(p) && p.split('/').length > 3 && n > 40) warn = `folder CLAUDE.md is ${n} lines (limit 40): keep it to what is here, how to add one, what not to touch`;
   else if (isCode && n > 400) {
     const b = before(f);
