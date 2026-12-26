@@ -1,0 +1,5 @@
+# Everything here runs or is read under Linux (scripts without extensions, init, configs, DT): LF on every checkout.
+* text=auto eol=lf
+# Kernel patches must stay byte-exact for git am.
+tools/linux/kernel/series/*.patch -text
+tools/linux/kernel/pending/*.patch -text
