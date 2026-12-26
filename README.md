@@ -1,5 +1,8 @@
 # Linux Duo Bench
 
+> **Old branch (2026-11-07).** The current code, notes and install steps are on the `main` branch. The install steps here write
+> to the phone's storage; `main` runs from RAM and writes nothing. Our only test phone is bricked, so nothing here is being tested.
+
 Mainline Linux for the **Microsoft Surface Duo (1st gen, SM8150)**: a RAM-booted workbench with every Duo driver, and
 postmarketOS (Phosh on both screens) installed on its own partition.
 
@@ -28,7 +31,7 @@ files are included.
 - GPS: time and almanac injection work, but no satellite fix yet. Mobile data: the IPA data path works; calls, SMS
   and data with a SIM are untested.
 - Haptics: the motor works (`buzz`), but Phosh does not use it yet (its feedbackd needs rumble support in the driver).
-- Speaker: plays, but without the phone's own DSP tuning yet (being worked on).
+- Speaker: plays with Microsoft's own DSP tuning, made on the phone from its own files.
 - Pen: untested.
 - Windows on the phone is left alone (do not delete its partitions unless you mean to).
 

@@ -1,5 +1,8 @@
 # Installing Linux Duo Bench on a Surface Duo 1
 
+> **Old steps (2026-11-07), not maintained.** Use `INSTALL.md` on the `main` branch: it runs from RAM and writes nothing to the
+> phone. Never relock the bootloader of a modified Duo; that is part of how our test phone was bricked.
+
 Every step was done on one phone and works there; nobody else has run this yet. Each step: **Do / Check / If it fails**.
 ⚠ = can lose data. For an AI agent: follow the hard rules first.
 
