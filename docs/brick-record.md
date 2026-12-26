@@ -12,7 +12,7 @@ else: [bootloader-facts.md](bootloader-facts.md). The original lab notes follow 
 
 # Workbench — a locked bootloader with OUR key (verified boot)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)).
+Chapter of the Linux workbench notes (index: [README.md](README.md)).
 
 the tester 2026-11-08: "Can we write our own locked bootloader?" / "Can we install pixels bootloader so they can add a
 custom key?"

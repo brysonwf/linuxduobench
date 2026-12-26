@@ -1,6 +1,6 @@
 # Workbench — the secure world (TrustZone / QSEE)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)).
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)).
 the tester 2026-11-08: "build a driver for - secure world" (after: a locked bootloader does not give Hyper-V or the
 fingerprint sensor - both live below what our key reaches).
 
@@ -43,7 +43,8 @@ transport problems - the transport (TA calls, listeners, daemon) is proven.
 describes the Gatekeeper CBOR protocol (handshake 0x200 + 0x207, enroll 0x21001 {3: uid, 8: password}, verify 0x21002
 {3: uid, 4: challenge, 6: handle, 9: password} -> a 7-entry map that becomes hw_auth_token_t). Nothing was enrolled.
 
-**Resume here (in order):**
+**Resume here (in order):** (the Debian install and its test modules named in step 1 were erased by the 2026-11-08
+reset; rebuild the kernel with the two pending patches and `duo_qsee.ko` from this repo first)
 1. Boot the test kernel 6.19.0-qsee-00088 (WSL tree /root/linux-gpufix branch duo/qsee-test = default series + the
    two pending patches; modules already in Debian /lib/duo/6.19.0-qsee-00088-g68cbee31c4db) as a one-shot, then
    `insmod duo_qsee.ko app=fpctzrel listeners=0xa,0x7000` + `duo-qsee-listenerd.py -v`, sensor reset + init.

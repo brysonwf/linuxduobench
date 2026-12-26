@@ -1,6 +1,6 @@
 # Workbench — Display panels (DSI / DSC)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
 
 ## Current understanding (2026-11-05)
 - **Works:** both panels, 60 fps. Recipe = `msm.dsi_cmd_burst=0` + 2 DSC slices per DSI packet + non-continuous clock +

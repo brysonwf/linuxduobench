@@ -1,6 +1,6 @@
 # Workbench — Wi-Fi and Bluetooth
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
 
 #### Wi-Fi bring-up (2026-11-03, kernels #34–#35)
 - Stack (all public pieces): mainline `ath10k_snoc` (built in, + `FW_LOADER_COMPRESS_ZSTD`), Alpine `iw`,

@@ -1,6 +1,6 @@
 # Driver 24 — Audio (speaker / headset / mic)
 
-Status: ✅ **the speaker PLAYS under mainline Linux (2026-11-02, see [32](32-mainline-linux.md))** — hardware
+Status: ✅ **the speaker PLAYS under mainline Linux (2026-11-02, see [audio-mics](../drivers/audio-mics.md))** — hardware
 and our device tree are proven. 🔧 Windows: **blocker identified (2026-11-01)** — the on-device speaker amp (WSA8815) is deliberately
 disabled in gus's driver pack as a "workaround for WCD interrupt issue". Everything above the amp works.
 Leading hypothesis: the codec's interrupt line is mis-declared in ACPI. Test firmware in progress.

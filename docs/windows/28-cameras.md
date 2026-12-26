@@ -7,7 +7,7 @@ Snapshot). **Windows: missing driver stack** (a driver gap like audio, NOT a cry
 One Sony IMX351 module (16 MP, front-facing when the Duo is open; Android also used it as the rear camera by folding),
 with a Dongwoon DW9800L autofocus actuator, an EEPROM and a High CRI LED flash on the PM8150L flash module.
 Hardware path on mainline: IMX351 on CCI0 master 1 (0x1a) → CSIPHY1 → CSID0 → VFE0 RDI → memory (raw SBGGR10),
-then libcamera's software ISP. Details, log and tools: [workbench/camera.md](workbench/camera.md).
+then libcamera's software ISP. Details, log and tools: [../drivers/camera.md](../drivers/camera.md).
 
 ## Correction (2026-11-06)
 This chapter used to say "hard dead end: the camera needs a secure (signed) path on cdsp + npu". **That is wrong.**
@@ -23,5 +23,7 @@ Still open, and now a normal driver problem: a Windows camera driver would need 
 (tools/linux/drivers/imx351) and its register tables are the spec. Not started; Linux comes first.
 
 ## Open on Linux
-Colour/exposure (the sensor sees far too little light in our captures - see workbench/camera.md), autofocus and
-flash in the default boot, a calibrated tuning file.
+Updated from the later notes in [../drivers/camera.md](../drivers/camera.md) and
+[../drivers/android-parity.md](../drivers/android-parity.md): exposure, colour and lens-shading tuning, autofocus and the
+flash LED as a torch were done on 2026-11-06/07. Left: low-light colour tuning, noise reduction, Android's own autofocus
+tuning, and firing the flash with a photo.

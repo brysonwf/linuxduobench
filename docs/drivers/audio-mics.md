@@ -1,6 +1,6 @@
 # Workbench — Speaker and microphones
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
 
 ## Log
 - 2026-11-07 evening: **Independent check of the speaker tuning with the PC's BRIO webcam mic - INCONCLUSIVE.**

@@ -1,6 +1,6 @@
 # Workbench — Storage (UFS)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
 
 #### UFS storage stability (2026-11-02)
 Symptom: heavy writes (a 5.7 GB copy) stalled after a few hundred MB; later even `mount` hung. Log: repeated

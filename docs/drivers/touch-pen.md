@@ -1,6 +1,6 @@
 # Workbench — Touch and pen
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
 
 #### Touch (2026-11-02, kernels #17–#23)
 - **Hardware** (Android dtbo #31, fragment@44/45 `d5_hid@0`): Microsoft HID-over-SPI digitizer "ts_d5" on QUP SE7

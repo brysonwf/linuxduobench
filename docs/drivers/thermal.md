@@ -1,6 +1,6 @@
 # Workbench — Thermal
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)); newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)); newest log entries first.
 
 ## What Microsoft does (Android `vendor/etc/thermal-engine.conf`, read 2026-11-07; the file stays local)
 A **virtual skin sensor** = weighted mix of the board thermistors skin-therm (553), msm-therm (435) and the fuel

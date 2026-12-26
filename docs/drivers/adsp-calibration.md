@@ -1,6 +1,6 @@
 # Workbench — ADSP audio calibration (Android parity item 4, 2026-11-07)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)).
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)).
 the tester 2026-11-07: "Build a driver for the audio processor". Goal: the speaker gets Microsoft's own tuning (EQ,
 multiband compressor, limiter, speaker protection) on the ADSP, like Android - not our PipeWire stand-in EQ.
 

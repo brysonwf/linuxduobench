@@ -1,6 +1,6 @@
 # Workbench — Haptics (DA7280)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
 
 #### Batteries + haptics (2026-11-02)
 Upstream's Duo DT already has both BQ27742 fuel gauges (i2c1 + i2c17 @0x55) and the DA7280 haptics (i2c1 @0x4a);

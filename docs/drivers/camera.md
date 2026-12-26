@@ -1,6 +1,6 @@
 # Workbench — Cameras (CAMSS + IMX351)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)). Text moved unchanged from leg 33 on 2026-11-05; newest log entries first.
 
 ## Current understanding (2026-11-06)
 - **Works, in the default boot** (kernel #79, DTB cam-axi, initramfs #91; off: `duo.nocamera=1`): Sony IMX351 (CCI0
@@ -216,4 +216,4 @@ Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linu
   default DTB + init loading the camera modules.
 
 
-Older entries (2026-11-04 bring-up): [camera-history.md](camera-history.md).
+Older entries (2026-11-04 bring-up): not published.

@@ -1,6 +1,6 @@
 # Workbench — a clean kernel (one git branch, no patchers)
 
-Chapter of the Linux workbench notes (hub: [../33-linux-workbench.md](../33-linux-workbench.md)).
+Chapter of the Linux workbench notes (index: [../README.md](../README.md)).
 
 **GOAL (the tester 2026-11-07: "We need to make sure our kernel is perfect and not a bunch of patches"):** the Duo kernel
 is ONE git branch on top of mainline, every change a single reviewable commit with a real message, built with
